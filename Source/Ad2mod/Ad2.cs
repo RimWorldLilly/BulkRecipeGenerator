@@ -10,7 +10,6 @@ namespace Ad2mod;
 [StaticConstructorOnStartup]
 public static class Ad2
 {
-    private static readonly int[] mulFactors = [5, 10, 25, 50];
     private static readonly Dictionary<RecipeDef, List<RecipeDef>> dictOn = new();
     private static readonly Dictionary<RecipeDef, RecipeDef> dictNo = new();
     private static readonly Dictionary<string, RecipeDef> dictLr = new();
@@ -137,7 +136,7 @@ public static class Ad2
         var recipesUsers = new List<ThingDef>();
         foreach (var recipe in recipes)
         {
-            foreach (var factor in mulFactors)
+            foreach (var factor in Ad2Mod.Settings.Multipliers)
             {
                 if (factor * recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60) break;
                 if (!Ad2Mod.Settings.IsFactorEnabled(factor)) continue;
