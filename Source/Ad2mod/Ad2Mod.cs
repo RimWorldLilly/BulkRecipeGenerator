@@ -42,9 +42,12 @@ internal class Ad2Mod : Mod
         TooltipHandler.TipRegion(rect, "BRG.useMaxTimeCutoffInfo".Translate());
         y += lh;
 
-        if (Settings.UseMaxTimeCutoff && defaultMaxTimeField.DoField(y, "BRG.maxtimecutoff".Translate(), ref Settings.MaxTimeCutoff))
-            Messages.Message("BRG.maxtimecutoffchange".Translate(Settings.MaxTimeCutoff), MessageTypeDefOf.NeutralEvent);
-        y += lh;
+        if (Settings.UseMaxTimeCutoff)
+        {
+            if (defaultMaxTimeField.DoField(y, "BRG.maxtimecutoff".Translate(), ref Settings.MaxTimeCutoff))
+                Messages.Message("BRG.maxtimecutoffchange".Translate(Settings.MaxTimeCutoff), MessageTypeDefOf.NeutralEvent);
+            y += lh;
+        }
 
         rect = new Rect(x, y, 360, lh);
         Widgets.Label(rect, "BRG.recipeMultipliers".Translate());
