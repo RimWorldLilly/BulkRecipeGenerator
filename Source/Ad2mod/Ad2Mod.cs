@@ -37,7 +37,12 @@ internal class Ad2Mod : Mod
         Text.Font = GameFont.Small;
         y += lh;
 
-        if (defaultMaxTimeField.DoField(y, "BRG.maxtimecutoff".Translate(), ref Settings.MaxTimeCutoff))
+        rect = new Rect(x, y, 360, lh);
+        Widgets.CheckboxLabeled(rect, "BRG.useMaxTimeCutoff".Translate(), ref Settings.UseMaxTimeCutoff);
+        TooltipHandler.TipRegion(rect, "BRG.useMaxTimeCutoffInfo".Translate());
+        y += lh;
+
+        if (Settings.UseMaxTimeCutoff && defaultMaxTimeField.DoField(y, "BRG.maxtimecutoff".Translate(), ref Settings.MaxTimeCutoff))
             Messages.Message("BRG.maxtimecutoffchange".Translate(Settings.MaxTimeCutoff), MessageTypeDefOf.NeutralEvent);
         y += lh;
 
