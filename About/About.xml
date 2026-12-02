@@ -19,6 +19,6 @@
     <li>brrainz.harmony</li>
     <li>MalteSchulze.RIMMSqol</li>
   </loadAfter>
-  <description>Generates bulk recipes for fast crafting. Add, remove, and enable individual recipe multipliers in mod settings. Only enabled multipliers generate recipes; changes require a game restart.</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.9.0</modVersion>
+  <description>Generates bulk recipes for fast crafting. Add, remove, and enable individual recipe multipliers in mod settings. Only enabled multipliers generate recipes. The maximum worktime limit can be enabled or disabled; changes require a game restart.</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.9.1</modVersion>
 </ModMetaData>
