@@ -8,10 +8,10 @@
   <BRG.maxtimecutoff>Max worktime for bulk</BRG.maxtimecutoff>
   <BRG.maxtimecutoffchange>Max worktime for generating bulk recipes set to {0}. NOTICE: This requires a restart of the game to have effect</BRG.maxtimecutoffchange>
   <BRG.recipeMultipliers>Generate recipes for these multipliers (requires restart)</BRG.recipeMultipliers>
-  <BRG.factor5x>5x recipes</BRG.factor5x>
-  <BRG.factor10x>10x recipes</BRG.factor10x>
-  <BRG.factor25x>25x recipes</BRG.factor25x>
-  <BRG.factor50x>50x recipes</BRG.factor50x>
+  <BRG.addMultiplier>Add multiplier</BRG.addMultiplier>
+  <BRG.removeMultiplier>Remove</BRG.removeMultiplier>
+  <BRG.add>Add</BRG.add>
+  <BRG.invalidMultiplier>Enter a unique whole-number multiplier between 2 and 1,000,000.</BRG.invalidMultiplier>
   <BRG.contextmenu>Put recipes in context menu</BRG.contextmenu>
   <BRG.contextmenuinfo>Put recipes to context menu of source recipe instead of adding after it in the same list.</BRG.contextmenuinfo>
   <BRG.qualityitems>Generate bulk recipes for quality items</BRG.qualityitems>
