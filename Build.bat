@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 
-dotnet --version
+dotnet --list-sdks | findstr /B "10." >nul
 if errorlevel 1 (
     echo .NET SDK 10 is required to build this mod.
     pause
