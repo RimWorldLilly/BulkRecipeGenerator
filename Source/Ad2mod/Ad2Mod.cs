@@ -10,6 +10,7 @@ internal class Ad2Mod : Mod
     public static Ad2Settings Settings;
     private static string currentVersion;
     private readonly NumField defaultMaxTimeField = new(0, int.MaxValue);
+    private string multiplierBuffer = "2";
 
     public Ad2Mod(ModContentPack content) : base(content)
     {
@@ -43,10 +44,28 @@ internal class Ad2Mod : Mod
         rect = new Rect(x, y, 360, lh);
         Widgets.Label(rect, "BRG.recipeMultipliers".Translate());
         y += lh;
-        DrawMultiplierCheckbox(x, ref y, lh, "BRG.factor5x".Translate(), ref Settings.MakeBulkFor5x);
-        DrawMultiplierCheckbox(x, ref y, lh, "BRG.factor10x".Translate(), ref Settings.MakeBulkFor10x);
-        DrawMultiplierCheckbox(x, ref y, lh, "BRG.factor25x".Translate(), ref Settings.MakeBulkFor25x);
-        DrawMultiplierCheckbox(x, ref y, lh, "BRG.factor50x".Translate(), ref Settings.MakeBulkFor50x);
+        foreach (var factor in Settings.Multipliers.ToArray())
+        {
+            var enabled = Settings.IsFactorEnabled(factor);
+            var factorRect = new Rect(x, y, 280, lh);
+            Widgets.CheckboxLabeled(factorRect, factor + "x", ref enabled);
+            if (enabled) Settings.EnabledMultipliers.AddDistinct(factor);
+            else Settings.EnabledMultipliers.Remove(factor);
+            if (Widgets.ButtonText(new Rect(x + 285, y, 65, lh), "BRG.removeMultiplier".Translate()))
+                Settings.RemoveMultiplier(factor);
+            y += lh;
+        }
+
+        Widgets.Label(new Rect(x, y, 150, lh), "BRG.addMultiplier".Translate());
+        multiplierBuffer = Widgets.TextField(new Rect(x + 155, y, 80, lh), multiplierBuffer);
+        if (Widgets.ButtonText(new Rect(x + 240, y, 110, lh), "BRG.add".Translate()))
+        {
+            if (int.TryParse(multiplierBuffer, out var factor) && Settings.AddMultiplier(factor))
+                multiplierBuffer = "2";
+            else
+                Messages.Message("BRG.invalidMultiplier".Translate(), MessageTypeDefOf.RejectInput, false);
+        }
+        y += lh;
 
         rect = new Rect(x, y, 360, lh);
         Widgets.CheckboxLabeled(rect, "BRG.contextmenu".Translate(), ref Settings.UseRightClickMenu);
@@ -86,13 +105,6 @@ internal class Ad2Mod : Mod
         GUI.contentColor = Color.gray;
         Widgets.Label(new Rect(x, y, 200, Text.LineHeight), "BRG.modversion".Translate(currentVersion));
         GUI.contentColor = Color.white;
-    }
-
-    private static void DrawMultiplierCheckbox(float x, ref float y, float lineHeight, string label, ref bool value)
-    {
-        var rect = new Rect(x, y, 360, lineHeight);
-        Widgets.CheckboxLabeled(rect, label, ref value);
-        y += lineHeight;
     }
 
     private sealed class NumField(int min = 0, int max = 120)
