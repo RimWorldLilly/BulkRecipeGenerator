@@ -44,12 +44,12 @@ internal class Ad2Mod : Mod
         rect = new Rect(x, y, 360, lh);
         Widgets.Label(rect, "BRG.recipeMultipliers".Translate());
         y += lh;
-        foreach (var factor in Settings.Multipliers.ToArray())
+        foreach (var factor in new System.Collections.Generic.List<int>(Settings.Multipliers))
         {
             var enabled = Settings.IsFactorEnabled(factor);
             var factorRect = new Rect(x, y, 280, lh);
             Widgets.CheckboxLabeled(factorRect, factor + "x", ref enabled);
-            if (enabled) Settings.EnabledMultipliers.AddDistinct(factor);
+            if (enabled && !Settings.EnabledMultipliers.Contains(factor)) Settings.EnabledMultipliers.Add(factor);
             else Settings.EnabledMultipliers.Remove(factor);
             if (Widgets.ButtonText(new Rect(x + 285, y, 65, lh), "BRG.removeMultiplier".Translate()))
                 Settings.RemoveMultiplier(factor);
