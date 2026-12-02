@@ -1,6 +1,6 @@
 # Changelog for BulkRecipeGenerator
 
-1.8.0 - Added independent settings for generating 5x, 10x, 25x, and 50x recipes. Limited support to RimWorld 1.7 and removed older version folders.
+1.9.0 - Replaced fixed recipe multipliers with user-defined multipliers. Add, remove, and enable individual integer multipliers in mod settings. Added a local Release Build.bat script. Updated mod description.
 
 1.7.0 - Mod updated for 1.7 and passed autotests
 Used DeepL to update translations for German, ChineseSimplified, French
