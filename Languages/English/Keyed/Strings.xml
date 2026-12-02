@@ -5,13 +5,13 @@
   <BRG.modversion>Installed mod-version: {0}</BRG.modversion>
   <BRG.global>Global settings (requires restart)</BRG.global>
   <BRG.apply>Apply</BRG.apply>
-  <BRG.defaulttime>Default target time</BRG.defaulttime>
-  <BRG.defaulttimechange>Default target time changed to {0}</BRG.defaulttimechange>
   <BRG.maxtimecutoff>Max worktime for bulk</BRG.maxtimecutoff>
   <BRG.maxtimecutoffchange>Max worktime for generating bulk recipes set to {0}. NOTICE: This requires a restart of the game to have effect</BRG.maxtimecutoffchange>
-  <BRG.noeffect>Has no effect if 'Put recipes in context menu' is checked</BRG.noeffect>
-  <BRG.limitfive>Limit to x5 recipes</BRG.limitfive>
-  <BRG.limitfiveinfo>Add only x5 recipes</BRG.limitfiveinfo>
+  <BRG.recipeMultipliers>Generate recipes for these multipliers (requires restart)</BRG.recipeMultipliers>
+  <BRG.factor5x>5x recipes</BRG.factor5x>
+  <BRG.factor10x>10x recipes</BRG.factor10x>
+  <BRG.factor25x>25x recipes</BRG.factor25x>
+  <BRG.factor50x>50x recipes</BRG.factor50x>
   <BRG.contextmenu>Put recipes in context menu</BRG.contextmenu>
   <BRG.contextmenuinfo>Put recipes to context menu of source recipe instead of adding after it in the same list.</BRG.contextmenuinfo>
   <BRG.qualityitems>Generate bulk recipes for quality items</BRG.qualityitems>
