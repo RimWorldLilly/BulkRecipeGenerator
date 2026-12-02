@@ -1,17 +1,10 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Bulk Recipe Generator (Continued)</name>
   <packageId>Mlie.BulkRecipeGenerator</packageId>
   <author>Lowlofir</author>
-  <url>https://github.com/emipa606/BulkRecipeGenerator</url>
+  <url>https://github.com/RimWorldLilly/BulkRecipeGenerator</url>
   <supportedVersions>
-    <li>1.0</li>
-    <li>1.1</li>
-    <li>1.2</li>
-    <li>1.3</li>
-    <li>1.4</li>
-    <li>1.5</li>
-    <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
   <modDependencies>
@@ -26,50 +19,6 @@
     <li>brrainz.harmony</li>
     <li>MalteSchulze.RIMMSqol</li>
   </loadAfter>
-  <description>[img]https://img.litet.net/logos/Info.png[/img]
-Update of Lowlofirs mod
-https://ludeon.com/forums/index.php?topic=48838.0
-
-- Added setting for skipping making bulk recipes for products that has quality
-- Added setting to change how products that has quality are created, individually or in bulk with the same quality
-- Added setting to define how much work a recipe could have and still get a bulk variant instead of the hardcoded 120
-
-[img]https://img.litet.net/logos/Notice.png[/img]
-
-[table]
-    [tr]
-        [td][url=https://discord.gg/h5TY6DA][img]https://img.litet.net/logos/Discord.png[/img][/url][/td]
-        [td][url=https://github.com/emipa606/BulkRecipeGenerator][img]https://img.litet.net/logos/Github.png[/img][/url][/td]
-    [/tr]
-    [tr]
-        [td][img]https://img.litet.net/logos/SafeToAdd.png[/img][/td]
-        [td][img]https://img.litet.net/logos/RemoveMayWork.png[/img][/td]
-    [/tr]
-[/table]
-	
-[img]https://img.litet.net/logos/OriginalDescription.png[/img]
-[h1]Description[/h1]
-Generates bulk recipes for what crafts too fast.
-
-Scans recipes on game launch and makes copies for those with a short crafting time, multiplying ingredients count, products count, and work amount.
-Right click original recipe in "Add bill" list to see corresponding bulk ones.
-
-[h1]Compatibility[/h1]
-Safe to add to saves.
-To safely remove it remove bills on work tables that uses this mod's recipes first (can be done automatically by using button on mod settings page).
-Should work with recipes from other mods, however it is not properly tested yet.
-
-[img]https://img.litet.net/logos/ReportingIssues.png[/img]
-[list]
-[*] See if the the error persists if you just have this mod and its requirements active.
-[*] If not, try adding your other mods until it happens again.
-[*] Always post your log using the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2873415404]Log Uploader[/url]
-[*] For best support, please use the Discord-channel for error-reporting.
-[*] Do not report errors by making a discussion-thread, I get no notification of that.
-[*] If you have the solution for a problem, please post it to the GitHub repository.
-[*] Use [url=https://github.com/RimSort/RimSort/releases/latest]RimSort[/url] to sort your mods
-[/list] 
-
-[url=https://steamcommunity.com/sharedfiles/filedetails/changelog/2377889028][img]https://img.shields.io/github/v/release/emipa606/BulkRecipeGenerator?label=latest%20version&amp;style=plastic&amp;color=9f1111&amp;labelColor=black[/img][/url] | crafting</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.7.0</modVersion>
+  <description>Generates bulk recipes for fast crafting. Configure each generated multiplier independently in mod settings.</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.8.0</modVersion>
 </ModMetaData>
