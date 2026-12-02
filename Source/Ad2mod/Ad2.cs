@@ -129,7 +129,7 @@ public static class Ad2
         {
             if (recipe.products.Count != 1 || recipe.ingredients.Count == 0) continue;
             if (!Ad2Mod.Settings.MakeBulkForQuality && recipe.products[0].thingDef.HasComp(typeof(CompQuality))) continue;
-            if (recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60) continue;
+            if (Ad2Mod.Settings.UseMaxTimeCutoff && recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60) continue;
             recipes.Add(recipe);
         }
 
@@ -138,7 +138,7 @@ public static class Ad2
         {
             foreach (var factor in Ad2Mod.Settings.Multipliers)
             {
-                if (factor * recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60) break;
+                if (Ad2Mod.Settings.UseMaxTimeCutoff && factor * recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60) break;
                 if (!Ad2Mod.Settings.IsFactorEnabled(factor)) continue;
                 var newRecipe = mkNewRecipe(recipe, factor);
                 if (newRecipe == null)
