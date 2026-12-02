@@ -17,8 +17,8 @@ https://ludeon.com/forums/index.php?topic=48838.0
 
 Generates bulk recipes for what crafts too fast.
 
-Scans recipes on game launch and makes copies for those with a short crafting time, multiplying ingredients count, products count, and work amount.
-Right click original recipe in "Add bill" list to see corresponding bulk ones.
+Scans recipes on game launch and creates bulk variants for recipes with a short crafting time, multiplying ingredient counts, product counts, and work amount. In mod settings, add or remove any integer multiplier from 2x to 1,000,000x, then enable only the multipliers you want. Recipe variants are generated for enabled multipliers when the game starts, so changes require a restart.
+Right-click the original recipe in the "Add bill" list to see its bulk variants.
 
 # Compatibility
 
