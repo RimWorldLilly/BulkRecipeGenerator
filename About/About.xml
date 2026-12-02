@@ -20,5 +20,5 @@
     <li>MalteSchulze.RIMMSqol</li>
   </loadAfter>
   <description>Generates bulk recipes for fast crafting. Add, remove, and enable individual recipe multipliers in mod settings. Only enabled multipliers generate recipes; changes require a game restart.</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.8.0</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.9.0</modVersion>
 </ModMetaData>
