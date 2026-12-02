@@ -1,5 +1,7 @@
 # Changelog for BulkRecipeGenerator
 
+1.8.0 - Added independent settings for generating 5x, 10x, 25x, and 50x recipes. Limited support to RimWorld 1.7 and removed older version folders.
+
 1.7.0 - Mod updated for 1.7 and passed autotests
 Used DeepL to update translations for German, ChineseSimplified, French
 
@@ -42,4 +44,3 @@ Used DeepL to update translations for ChineseSimplified, French, German
 
 
 1.0.1.0 - Updated to 1.2
-
