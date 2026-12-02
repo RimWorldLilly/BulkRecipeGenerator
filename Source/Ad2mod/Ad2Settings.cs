@@ -9,6 +9,7 @@ public class Ad2Settings : ModSettings
     public List<int> EnabledMultipliers = new() { 5, 10, 25, 50 };
     public bool MakeBulkForQuality = true;
     public int MaxTimeCutoff = 120;
+    public bool UseMaxTimeCutoff = true;
     public bool UseRightClickMenu = true;
     public bool UseSameQualityForAll;
     public bool VerboseLogging;
@@ -34,6 +35,7 @@ public class Ad2Settings : ModSettings
     public override void ExposeData()
     {
         Scribe_Values.Look(ref MaxTimeCutoff, "maxtimecutoff", 120);
+        Scribe_Values.Look(ref UseMaxTimeCutoff, "useMaxTimeCutoff", true);
         Scribe_Collections.Look(ref Multipliers, "multipliers", LookMode.Value);
         Scribe_Collections.Look(ref EnabledMultipliers, "enabledMultipliers", LookMode.Value);
         Scribe_Values.Look(ref VerboseLogging, "verboseLogging");
