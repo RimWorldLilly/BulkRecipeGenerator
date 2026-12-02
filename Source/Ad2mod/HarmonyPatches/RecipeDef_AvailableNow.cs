@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using Verse;
 
 namespace Ad2mod;
@@ -18,12 +18,8 @@ public static class RecipeDef_AvailableNow
             return false;
         }
 
-        var srcRecipe = Ad2.GetSrcRecipe(__instance);
-        if (srcRecipe == null)
-        {
-            return true;
-        }
-
-        return !Ad2Mod.Settings.LimitToX5 || __instance == Ad2.GetNewRecipesList(srcRecipe)[0];
+        // Bulk recipes are now generated only for enabled multipliers.
+        // There is no longer a separate x5-only availability setting.
+        return true;
     }
 }
