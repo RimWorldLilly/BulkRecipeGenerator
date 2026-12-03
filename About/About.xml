@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <name>Bulk Recipe Generator (Continued)</name>
   <packageId>Mlie.BulkRecipeGenerator</packageId>
@@ -19,6 +19,10 @@
     <li>brrainz.harmony</li>
     <li>MalteSchulze.RIMMSqol</li>
   </loadAfter>
-  <description>Generates bulk recipes for fast crafting. Add, remove, and enable individual recipe multipliers in mod settings. Only enabled multipliers generate recipes. The maximum worktime limit can be enabled or disabled; changes require a game restart.</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.9.1</modVersion>
+  <description>Generates bulk recipes for fast crafting. Add, remove, and enable individual recipe multipliers in mod settings. Only enabled multipliers generate recipes. The maximum worktime limit can be enabled or disabled; changes require a game restart.
+
+레시피 관리방식 변경.
+최대 용량만 필요한데 중간것까지 있어서 랙이 걸림.
+AI로 작업.</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.9.2</modVersion>
 </ModMetaData>
