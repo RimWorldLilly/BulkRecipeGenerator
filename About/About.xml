@@ -24,5 +24,5 @@
 레시피 관리방식 변경.
 최대 용량만 필요한데 중간것까지 있어서 랙이 걸림.
 AI로 작업.</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.9.2</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.9.80</modVersion>
 </ModMetaData>
