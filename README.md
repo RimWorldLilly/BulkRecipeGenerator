@@ -1,43 +1,46 @@
-# [Bulk Recipe Generator (Continued)](https://steamcommunity.com/sharedfiles/filedetails/?id=2377889028)
-
-![Image](https://img.litet.net/logos/Info.png)
+# Bulk Recipe Generator (Lilly Edition)
 
-Update of Lowlofirs mod
-https://ludeon.com/forums/index.php?topic=48838.0
+This repository contains an independently packaged Lilly Edition of **Bulk Recipe Generator**, based on the original mod by Lowlofir and the continued work by Mlie.
 
-- Added setting for skipping making bulk recipes for products that has quality
-- Added setting to change how products that has quality are created, individually or in bulk with the same quality
-- Added setting to define how much work a recipe could have and still get a bulk variant instead of the hardcoded 120
+Original project: https://ludeon.com/forums/index.php?topic=48838.0
+Original/continued Steam Workshop page: https://steamcommunity.com/sharedfiles/filedetails/?id=2377889028
 
-![Image](https://img.litet.net/logos/Notice.png)
-	
-![Image](https://img.litet.net/logos/OriginalDescription.png)
+## Description
 
-# Description
+Generates bulk variants for recipes with short crafting times.
 
-Generates bulk recipes for what crafts too fast.
+The mod scans recipes on game launch and creates bulk variants for eligible recipes, multiplying ingredient counts, product counts, and work amount. Configure integer multipliers from 2x to 1,000,000x in the mod settings, then enable only the multipliers you want. Recipe variants are generated for enabled multipliers when the game starts, so changes require a restart.
 
-Scans recipes on game launch and creates bulk variants for recipes with a short crafting time, multiplying ingredient counts, product counts, and work amount. In mod settings, add or remove any integer multiplier from 2x to 1,000,000x, then enable only the multipliers you want. Recipe variants are generated for enabled multipliers when the game starts, so changes require a restart.
-Right-click the original recipe in the "Add bill" list to see its bulk variants.
+Right-click the original recipe in the **Add bill** list to see its bulk variants.
 
-# Compatibility
+## Features
 
-Safe to add to saves.
-To safely remove it remove bills on work tables that uses this mod's recipes first (can be done automatically by using button on mod settings page).
-Should work with recipes from other mods, however it is not properly tested yet.
+- Configure and enable recipe multipliers.
+- Generate bulk variants for eligible recipes.
+- Configure the maximum work amount for recipes that receive bulk variants.
+- Configure handling of products with quality.
 
-![Image](https://img.litet.net/logos/ReportingIssues.png)
+## Compatibility
 
+- Supported game version: RimWorld 1.7.
+- Requires Harmony.
+- Recipes from other mods may be supported, but compatibility with every mod combination has not been verified.
 
+Safe to add to existing saves. Before removing the mod, remove bills that use recipes added by this mod. The original continued project provides a settings option to help remove those bills.
 
--  See if the the error persists if you just have this mod and its requirements active.
--  If not, try adding your other mods until it happens again.
--  Always post your log using the [Log Uploader](https://steamcommunity.com/sharedfiles/filedetails/?id=2873415404)
--  For best support, please use the Discord-channel for error-reporting.
--  Do not report errors by making a discussion-thread, I get no notification of that.
--  If you have the solution for a problem, please post it to the GitHub repository.
--  Use [RimSort](https://github.com/RimSort/RimSort/releases/latest) to sort your mods
+## Installation
 
- 
+1. Download or clone this repository.
+2. Place the mod folder inside `RimWorld/Mods/`.
+3. Enable Harmony and **Bulk Recipe Generator (Lilly Edition)** in the RimWorld mod list.
 
-[![Image](https://img.shields.io/github/v/release/emipa606/BulkRecipeGenerator?label=latest%20version&style=plastic&color=9f1111&labelColor=black)](https://steamcommunity.com/sharedfiles/filedetails/changelog/2377889028) | crafting
+This edition uses the package ID `lilly.bulkrecipegenerator`. Because this is a separately packaged edition, it is not the same package ID as other distributions of Bulk Recipe Generator. Do not install multiple editions side by side unless you intentionally want separate mod identities.
+
+## Credits and license
+
+- Original mod: **Lowlofir** — Bulk Recipe Generator.
+- Continued work: **Mlie**.
+- Lilly Edition: independently packaged and maintained in this repository by Lilly.
+- License: MIT. See [LICENSE.md](LICENSE.md) for the retained copyright and license notices.
+
+When redistributing this mod or substantial portions of its source, retain all applicable copyright and license notices from the original and continued work.
