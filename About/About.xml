@@ -19,16 +19,38 @@
     <li>brrainz.harmony</li>
     <li>MalteSchulze.RIMMSqol</li>
   </loadAfter>
-  <description>Bulk Recipe Generator (Lilly Edition) generates bulk variants for recipes with short crafting times. Ingredient counts, product counts, and work amounts are scaled by the enabled multipliers configured in the mod settings. Right-click an original recipe in the Add bill list to access its bulk variants.
+  <description>Bulk Recipe Generator creates bulk variants for recipes with short crafting times. Ingredient counts, product counts, and work amounts are scaled by the enabled multipliers configured in the mod settings. Right-click an original recipe in the Add bill list to access its bulk variants.
 
 Features:
 - Configure and enable recipe multipliers.
 - Generate bulk variants for eligible recipes.
 - Configure the maximum work amount for recipes that receive bulk variants.
 - Configure handling of products with quality.
+- Configure multipliers from 2x to 1,000,000x.
 
-This is an independently packaged continuation based on the original Bulk Recipe Generator by Lowlofir, with continued work by Mlie. Original work and applicable continued contributions remain credited in the repository license notices.
+Usage and compatibility:
+- Recipes are scanned and bulk variants are generated when the game starts.
+- Changes to recipe multipliers require a game restart.
+- Requires Harmony.
+- Safe to add to existing saves. Before removing this mod, remove bills that use recipes added by this mod.
+- Recipes from other mods may be supported, but compatibility with every mod combination has not been verified.
 
-Requires Harmony. Changes to recipe multipliers require a game restart.</description>
+Version:
+- This Lilly Edition supports RimWorld 1.7 only.
+- Package ID: lilly.bulkrecipegenerator.
+
+Project history and source attribution:
+- Original mod author: Lowlofir.
+- Original project discussion: https://ludeon.com/forums/index.php?topic=48838.0
+- Original source repository: https://github.com/Lowlofir/BulkRecipeGenerator
+- Continued work: Mlie.
+- Continued Steam Workshop page: https://steamcommunity.com/sharedfiles/filedetails/?id=2377889028
+- Continued source repository: https://github.com/emipa606/BulkRecipeGenerator
+- Lilly Edition repository: https://github.com/RimWorldLilly/BulkRecipeGenerator
+
+This is a separately packaged Lilly Edition based on Lowlofir's original mod and the subsequent continuation work by Mlie. It is not the original Workshop distribution and does not imply endorsement by the original author or the continuation author.
+
+License:
+The original and continued source notices are retained under the MIT License. See LICENSE.md for the copyright notices and license terms. Changes and separate packaging have been made for this Lilly Edition.</description>
   <modVersion IgnoreIfNoMatchingField="True">1.9.80</modVersion>
 </ModMetaData>
