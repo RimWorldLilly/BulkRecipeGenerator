@@ -20,6 +20,57 @@
   <BRG.sameforall>所有物品质量相同</BRG.sameforall>
   <BRG.sameforallinfo>制作具有品质的物品的配方将对所有制作的物品使用相同的品质。灵感将适用于所有制作的物品。</BRG.sameforallinfo>
   <BRG.world>世界设置</BRG.world>
-  <BRG.removerecipes>从保存中移除修改过的食谱（{0}已找到）</BRG.removerecipes>
+  <BRG.removerecipes>移除使用已生成批量配方的制造单</BRG.removerecipes>
   <BRG.billsremoved>{0}已删除的账单</BRG.billsremoved>
+
+  <BRG.settingsCategory>Bulk Recipe Generator</BRG.settingsCategory>
+  <BRG.presets>预设</BRG.presets>
+  <BRG.selectedPreset>当前预设</BRG.selectedPreset>
+  <BRG.presetName>名称</BRG.presetName>
+  <BRG.enabled>启用</BRG.enabled>
+  <BRG.disabled>已禁用</BRG.disabled>
+  <BRG.presetMultipliers>此预设生成的倍率</BRG.presetMultipliers>
+  <BRG.targets>应用目标</BRG.targets>
+  <BRG.allWorkbenches>应用于所有工作台</BRG.allWorkbenches>
+  <BRG.allWorkbenchesInfo>启用后将忽略单独选择的工作台。</BRG.allWorkbenchesInfo>
+  <BRG.allWorkbenchesSummary>所有工作台</BRG.allWorkbenchesSummary>
+  <BRG.selectedWorkbenchesSummary>已选择 {0} 个工作台</BRG.selectedWorkbenchesSummary>
+  <BRG.selectedRecipesSummary>已选择 {0} 个配方</BRG.selectedRecipesSummary>
+  <BRG.selectWorkbenches>选择工作台 ({0})</BRG.selectWorkbenches>
+  <BRG.selectRecipes>选择配方 ({0})</BRG.selectRecipes>
+  <BRG.targetRule>同时选择配方和工作台时，仅生成符合两者组合的变体。只选择一种目标类型时，另一侧不受限制。没有目标的预设不会生成配方。</BRG.targetRule>
+  <BRG.newPreset>新预设</BRG.newPreset>
+  <BRG.duplicatePreset>复制</BRG.duplicatePreset>
+  <BRG.confirmRemove>删除预设“{0}”吗？</BRG.confirmRemove>
+  <BRG.delete>删除</BRG.delete>
+  <BRG.cancel>取消</BRG.cancel>
+  <BRG.save>保存设置</BRG.save>
+  <BRG.search>搜索：</BRG.search>
+  <BRG.filterAll>全部</BRG.filterAll>
+  <BRG.filterSelected>已选择</BRG.filterSelected>
+  <BRG.filterUnselected>未选择</BRG.filterUnselected>
+  <BRG.mods>模组</BRG.mods>
+  <BRG.allMods>所有模组</BRG.allMods>
+  <BRG.categories>类别</BRG.categories>
+  <BRG.allCategories>所有类别</BRG.allCategories>
+  <BRG.noCategory>无类别</BRG.noCategory>
+  <BRG.selectAll>全选</BRG.selectAll>
+  <BRG.clear>清除</BRG.clear>
+  <BRG.selectedCount>已选择总数：{0}</BRG.selectedCount>
+  <BRG.visibleSelectedCount>当前显示的已选项：{0}</BRG.visibleSelectedCount>
+  <BRG.noMatchingDefs>没有符合条件的项目。</BRG.noMatchingDefs>
+  <BRG.workbenchSelector>选择工作台</BRG.workbenchSelector>
+  <BRG.recipeSelector>选择配方</BRG.recipeSelector>
+  <BRG.restartRequired>重启游戏以应用预设和全局生成设置。</BRG.restartRequired>
+  <BRG.invalidTime>请输入有效的整数。</BRG.invalidTime>
+  <BRG.removeBillsUnavailable>无法扫描当前存档中使用已生成配方的制造单。</BRG.removeBillsUnavailable>
+
+  <BRG.useMaxTimeCutoff>启用最大工作量限制</BRG.useMaxTimeCutoff>
+  <BRG.useMaxTimeCutoffInfo>启用后，倍率调整后的工作量超过限制的配方将被排除。</BRG.useMaxTimeCutoffInfo>
+  <BRG.addPreset>添加预设</BRG.addPreset>
+  <BRG.removeMultiplier>移除</BRG.removeMultiplier>
+  <BRG.addMultiplier>添加倍率</BRG.addMultiplier>
+  <BRG.add>添加</BRG.add>
+  <BRG.invalidMultiplier>请输入 2 至 1,000,000 之间且不重复的整数。</BRG.invalidMultiplier>
+  <BRG.copySuffix>副本</BRG.copySuffix>
 </LanguageData>

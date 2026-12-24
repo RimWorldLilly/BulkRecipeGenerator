@@ -1,0 +1,71 @@
+# Bulk Recipe Generator (Lilly Edition)
+
+Ce mod pour RimWorld 1.7 génère au démarrage des variantes de recettes en grande quantité. Les quantités d'ingrédients, les quantités produites et le travail requis sont multipliés par le facteur choisi. Les paramètres sont organisés en **préréglages** indépendants.
+
+## Fonctionnalités
+
+- Créer plusieurs préréglages, les renommer, les activer, les réordonner, les dupliquer et les supprimer.
+- Définir une liste de multiplicateurs par préréglage et choisir ceux qui seront générés. Les facteurs sont des entiers de 2 à 1 000 000.
+- Sélectionner séparément les ateliers et les recettes pour chaque préréglage, ou appliquer le préréglage à tous les ateliers.
+- Parcourir les ateliers et recettes par mod source.
+- Filtrer les recettes selon la hiérarchie des catégories d'objets produites. Les recettes sans catégorie sont affichées séparément.
+- Rechercher, filtrer selon l'état de sélection et sélectionner ou effacer les groupes visibles.
+- Fusionner les ateliers cibles lorsque plusieurs préréglages demandent le même facteur pour une recette, sans créer de Def en double.
+
+## Règles des cibles
+
+Le préréglage doit être activé et comporter au moins un multiplicateur activé.
+
+| Configuration | Portée |
+|---|---|
+| Tous les ateliers activés, aucune recette choisie | Toutes les recettes compatibles sur tous les ateliers |
+| Tous les ateliers activés, recettes choisies | Les recettes choisies sur tous les ateliers compatibles |
+| Tous les ateliers désactivés, ateliers seuls | Toutes les recettes compatibles sur les ateliers choisis |
+| Tous les ateliers désactivés, recettes seules | Les recettes choisies sur tous les ateliers compatibles |
+| Ateliers et recettes choisis | Les recettes choisies utilisables sur les ateliers choisis uniquement |
+| Tous les ateliers désactivés, aucune cible | Aucune recette générée |
+
+Lorsque les deux types de cible sont définis, ils sont combinés avec une logique ET. Une recette et un atelier choisis doivent correspondre à une combinaison réellement utilisable. L'option **Tous les ateliers** ignore la sélection individuelle des ateliers.
+
+Si plusieurs préréglages demandent le même facteur pour la même recette source, un seul Def est créé et la liste des ateliers applicables est fusionnée.
+
+## Utilisation
+
+1. Activez Harmony et Bulk Recipe Generator.
+2. Ouvrez les options du mod et modifiez le préréglage par défaut ou créez-en un.
+3. Cochez les multiplicateurs à générer. Ajoutez au besoin un entier compris entre 2 et 1 000 000.
+4. Utilisez **Choisir les ateliers** et **Choisir les recettes**. La recherche, le filtre par mod, le filtre par catégorie et le filtre d'état de sélection peuvent être combinés.
+5. Enregistrez les paramètres puis redémarrez le jeu.
+6. Utilisez les variantes dans la liste des ordres de fabrication. Lorsque le menu contextuel est activé, faites un clic droit sur la recette d'origine pour afficher ses variantes.
+
+Les Def de recettes sont créés au démarrage. Les modifications des multiplicateurs, des cibles ou de la limite de travail nécessitent un redémarrage.
+
+## Options globales
+
+- **Journalisation détaillée** : affiche des messages de diagnostic supplémentaires.
+- **Menu contextuel** : affiche les variantes dans le menu contextuel de la recette d'origine. Sinon, elles apparaissent directement dans la liste de l'atelier.
+- **Recettes pour objets de qualité** : autorise les recettes dont les produits possèdent un composant de qualité.
+- **Même qualité pour tous les objets** : applique la même qualité à tous les objets produits.
+- **Limite de travail maximale** : ignore une variante si le travail de la recette ou le travail multiplié dépasse la limite.
+- **Supprimer les ordres utilisant des recettes générées** : supprime les ordres correspondants des ateliers des colons sur les cartes actuellement chargées. Vérifiez le nombre avant l'opération.
+
+## Migration et sauvegardes
+
+Lors de la première mise à jour, les anciennes listes globales de multiplicateurs et de multiplicateurs activés sont transférées vers un préréglage par défaut ciblant tous les ateliers. Les ordres utilisant des recettes générées peuvent rester dans la sauvegarde ; supprimez-les avant de désinstaller le mod. L'outil de suppression ne recherche que les ateliers des colons sur les cartes chargées.
+
+## Compatibilité et licence
+
+- Version prise en charge : RimWorld 1.7
+- Dépendance requise : Harmony
+- Package ID : **lilly.bulkrecipegenerator**
+- La découverte utilise les Def chargés. La compatibilité avec toutes les combinaisons de mods et tous les systèmes de fabrication personnalisés n'est pas garantie.
+
+Cette édition Lilly est un paquet indépendant basé sur le mod original de Lowlofir et la continuation de Mlie. Elle ne constitue pas la distribution Workshop d'origine et n'implique aucune approbation de leurs auteurs.
+
+Projet original : https://ludeon.com/forums/index.php?topic=48838.0  
+Code original : https://github.com/Lowlofir/BulkRecipeGenerator  
+Continuation de Mlie : https://github.com/emipa606/BulkRecipeGenerator  
+Workshop : https://steamcommunity.com/sharedfiles/filedetails/?id=2377889028  
+Code Lilly Edition : https://github.com/RimWorldLilly/BulkRecipeGenerator
+
+Licence MIT. Conservez les mentions de copyright et les conditions de [LICENSE.md](LICENSE.md) lors de la redistribution.

@@ -1,162 +1,226 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace Ad2mod;
-
-[StaticConstructorOnStartup]
-public static class Ad2
+namespace Ad2mod
 {
-    private static readonly Dictionary<RecipeDef, List<RecipeDef>> dictOn = new();
-    private static readonly Dictionary<RecipeDef, RecipeDef> dictNo = new();
-    private static readonly Dictionary<string, RecipeDef> dictLr = new();
-    private static readonly ThingDef GeneratedUnfinishedBulkItems;
-
-    static Ad2()
+    [StaticConstructorOnStartup]
+    public static class Ad2
     {
-        GeneratedUnfinishedBulkItems = ThingDef.Named("GeneratedUnfinishedBulkItems");
-        new Harmony("com.local.anon.ad2").PatchAll(Assembly.GetExecutingAssembly());
-        genRecipes();
-    }
+        private static readonly Dictionary<RecipeDef, List<RecipeDef>> dictOn = new();
+        private static readonly Dictionary<RecipeDef, RecipeDef> dictNo = new();
+        private static readonly Dictionary<string, RecipeDef> dictLr = new();
+        private static readonly Dictionary<RecipeDef, HashSet<ThingDef>> dictUsers = new();
+        private static readonly ThingDef GeneratedUnfinishedBulkItems;
 
-    private static string transformRecipeLabel(string s)
-    {
-        if (s.NullOrEmpty()) s = "(missing label)";
-        return s.TrimEnd();
-    }
-
-    private static void logMessage(string message, bool forced = false, bool warning = false)
-    {
-        if (!forced && !Ad2Mod.Settings.VerboseLogging) return;
-        if (warning) { Log.Warning($"[BulkRecipeGenerator]: {message}"); return; }
-        Log.Message($"[BulkRecipeGenerator]: {message}");
-    }
-
-    private static void rememberRecipeLabel(RecipeDef r)
-    {
-        var label = transformRecipeLabel(r.LabelCap);
-        if (dictLr.TryAdd(label, r)) return;
-        if (dictLr[label] == r) return;
-        logMessage($"Ambiguous recipe label: {label}. Right click menu will be disabled for this one.", false, true);
-        dictLr[label] = null;
-    }
-
-    private static void rememberNewRecipe(RecipeDef src, RecipeDef n)
-    {
-        if (!dictOn.ContainsKey(src)) dictOn.Add(src, []);
-        dictOn[src].Add(n);
-        if (!dictNo.TryAdd(n, src))
+        static Ad2()
         {
-            Log.Error($"BulkRecipeGenerator: dictNO already contains {n.defName} ({n.label})");
-            return;
-        }
-        rememberRecipeLabel(src);
-        rememberRecipeLabel(n);
-    }
-
-    public static bool IsSrcRecipe(RecipeDef recipe) => dictOn.ContainsKey(recipe);
-    public static bool IsNewRecipe(RecipeDef recipe) => dictNo.ContainsKey(recipe);
-    public static RecipeDef GetSrcRecipe(RecipeDef recipe) { dictNo.TryGetValue(recipe, out var res); return res; }
-    public static List<RecipeDef> GetNewRecipesList(RecipeDef recipe) { dictOn.TryGetValue(recipe, out var res); return res; }
-    public static RecipeDef GetRecipeByLabel(string label) { dictLr.TryGetValue(label, out var res); return res; }
-
-    public static List<Bill> FindRecipesUses()
-    {
-        if (Find.Maps == null) throw new Exception("Find.Maps == null");
-        var res = new List<Bill>();
-        foreach (var map in Find.Maps)
-            foreach (var wt in map.listerBuildings.AllBuildingsColonistOfClass<Building_WorkTable>())
-                foreach (var bill in wt.BillStack)
-                    if (IsNewRecipe(bill.recipe)) res.Add(bill);
-        return res;
-    }
-
-    private static RecipeDef mkNewRecipe(RecipeDef rd, int factor)
-    {
-        if (rd.ingredients.Count == 0 || rd.products.Count != 1) return null;
-        var r = new RecipeDef
-        {
-            defName = $"{rd.defName}_{factor}x",
-            label = $"{rd.label} x{factor}",
-            description = $"{rd.description} (x{factor})",
-            jobString = rd.jobString,
-            modContentPack = rd.modContentPack,
-            workSpeedStat = rd.workSpeedStat,
-            efficiencyStat = rd.efficiencyStat,
-            fixedIngredientFilter = rd.fixedIngredientFilter,
-            productHasIngredientStuff = rd.productHasIngredientStuff,
-            workSkill = rd.workSkill,
-            workSkillLearnFactor = rd.workSkillLearnFactor,
-            skillRequirements = rd.skillRequirements.ListFullCopyOrNull(),
-            recipeUsers = rd.recipeUsers.ListFullCopyOrNull(),
-            unfinishedThingDef = GeneratedUnfinishedBulkItems,
-            effectWorking = rd.effectWorking,
-            soundWorking = rd.soundWorking,
-            allowMixingIngredients = rd.allowMixingIngredients,
-            defaultIngredientFilter = rd.defaultIngredientFilter,
-            researchPrerequisite = rd.researchPrerequisite,
-            factionPrerequisiteTags = rd.factionPrerequisiteTags
-        };
-        if (!Ad2Mod.Settings.UseSameQualityForAll && rd.products[0].thingDef.HasComp(typeof(CompQuality)))
-        {
-            for (var index = 0; index < factor; index++)
-                r.products.Add(new ThingDefCountClass(rd.products[0].thingDef, rd.products[0].count));
-        }
-        else r.products.Add(new ThingDefCountClass(rd.products[0].thingDef, rd.products[0].count * factor));
-
-        var newIngredients = new List<IngredientCount>();
-        foreach (var ingredient in rd.ingredients)
-        {
-            var newIngredient = new IngredientCount();
-            newIngredient.SetBaseCount(ingredient.GetBaseCount() * factor);
-            newIngredient.filter = ingredient.filter;
-            newIngredients.Add(newIngredient);
-        }
-        r.ingredients = newIngredients;
-        r.workAmount = rd.WorkAmountTotal(null) * factor;
-        var ingredientValueGetterClass = (Type)Traverse.Create(rd).Field("ingredientValueGetterClass").GetValue();
-        Traverse.Create(r).Field("ingredientValueGetterClass").SetValue(ingredientValueGetterClass);
-        return r;
-    }
-
-    private static void genRecipes()
-    {
-        var recipes = new List<RecipeDef>();
-        foreach (var recipe in DefDatabase<RecipeDef>.AllDefsListForReading)
-        {
-            if (recipe.products.Count != 1 || recipe.ingredients.Count == 0) continue;
-            if (!Ad2Mod.Settings.MakeBulkForQuality && recipe.products[0].thingDef.HasComp(typeof(CompQuality))) continue;
-            if (Ad2Mod.Settings.UseMaxTimeCutoff && recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60) continue;
-            recipes.Add(recipe);
+            GeneratedUnfinishedBulkItems = ThingDef.Named("GeneratedUnfinishedBulkItems");
+            new Harmony("com.local.anon.ad2").PatchAll(Assembly.GetExecutingAssembly());
+            genRecipes();
         }
 
-        var recipesUsers = new List<ThingDef>();
-        foreach (var recipe in recipes)
+        private static string transformRecipeLabel(string value)
         {
-            foreach (var factor in Ad2Mod.Settings.Multipliers)
+            if (value.NullOrEmpty())
+                value = "(missing label)";
+            return value.TrimEnd();
+        }
+
+        private static void logMessage(string message, bool forced = false, bool warning = false)
+        {
+            if (!forced && (Ad2Mod.Settings == null || !Ad2Mod.Settings.VerboseLogging))
+                return;
+
+            if (warning)
             {
-                if (Ad2Mod.Settings.UseMaxTimeCutoff && factor * recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60) break;
-                if (!Ad2Mod.Settings.IsFactorEnabled(factor)) continue;
-                var newRecipe = mkNewRecipe(recipe, factor);
-                if (newRecipe == null)
+                Log.Warning("[BulkRecipeGenerator]: " + message);
+                return;
+            }
+
+            Log.Message("[BulkRecipeGenerator]: " + message);
+        }
+
+        private static void rememberRecipeLabel(RecipeDef recipe)
+        {
+            string label = transformRecipeLabel(recipe.LabelCap);
+            if (dictLr.TryAdd(label, recipe))
+                return;
+            if (dictLr[label] == recipe)
+                return;
+
+            logMessage("Ambiguous recipe label: " + label + ". Right-click menu lookup is disabled for this label.", false, true);
+            dictLr[label] = null;
+        }
+
+        private static void rememberNewRecipe(RecipeDef source, RecipeDef generated)
+        {
+            if (!dictOn.ContainsKey(source))
+                dictOn.Add(source, new List<RecipeDef>());
+
+            dictOn[source].Add(generated);
+            if (!dictNo.TryAdd(generated, source))
+            {
+                Log.Error("[BulkRecipeGenerator]: dictNo already contains " + generated.defName);
+                return;
+            }
+
+            rememberRecipeLabel(source);
+            rememberRecipeLabel(generated);
+        }
+
+        public static bool IsSrcRecipe(RecipeDef recipe) => dictOn.ContainsKey(recipe);
+        public static bool IsNewRecipe(RecipeDef recipe) => dictNo.ContainsKey(recipe);
+        public static RecipeDef GetSrcRecipe(RecipeDef recipe) => dictNo.TryGetValue(recipe, out RecipeDef source) ? source : null;
+        public static List<RecipeDef> GetNewRecipesList(RecipeDef recipe) => dictOn.TryGetValue(recipe, out List<RecipeDef> generated) ? generated : null;
+        public static RecipeDef GetRecipeByLabel(string label) => dictLr.TryGetValue(label, out RecipeDef recipe) ? recipe : null;
+
+        public static bool IsAvailableOn(RecipeDef generated, ThingDef workbench)
+        {
+            return generated != null && workbench != null &&
+                dictUsers.TryGetValue(generated, out HashSet<ThingDef> users) &&
+                users.Contains(workbench);
+        }
+
+        public static List<Bill> FindRecipesUses()
+        {
+            if (Find.Maps == null)
+                throw new Exception("Find.Maps == null");
+
+            List<Bill> result = new List<Bill>();
+            foreach (Map map in Find.Maps)
+            {
+                foreach (Building_WorkTable worktable in map.listerBuildings.AllBuildingsColonistOfClass<Building_WorkTable>())
                 {
-                    logMessage($"BulkRecipeGenerator: newRecipe == null on {recipe.label}, this should not happen normally", false, true);
-                    continue;
-                }
-                newRecipe.ResolveReferences();
-                DefDatabase<RecipeDef>.Add(newRecipe);
-                rememberNewRecipe(recipe, newRecipe);
-                foreach (var user in recipe.AllRecipeUsers)
-                {
-                    if (!recipesUsers.Contains(user)) recipesUsers.Add(user);
-                    if (newRecipe.recipeUsers == null) user.recipes.Add(newRecipe);
+                    foreach (Bill bill in worktable.BillStack)
+                    {
+                        if (IsNewRecipe(bill.recipe))
+                            result.Add(bill);
+                    }
                 }
             }
+
+            return result;
         }
-        foreach (var user in recipesUsers)
-            Traverse.Create(user).Field("allRecipesCached").SetValue(null);
+
+        private static RecipeDef mkNewRecipe(RecipeDef source, int factor, List<ThingDef> targetUsers)
+        {
+            if (source.ingredients.Count == 0 || source.products.Count != 1)
+                return null;
+
+            RecipeDef generated = new RecipeDef
+            {
+                defName = source.defName + "_" + factor + "x",
+                label = source.label + " x" + factor,
+                description = source.description + " (x" + factor + ")",
+                jobString = source.jobString,
+                modContentPack = source.modContentPack,
+                workSpeedStat = source.workSpeedStat,
+                efficiencyStat = source.efficiencyStat,
+                fixedIngredientFilter = source.fixedIngredientFilter,
+                productHasIngredientStuff = source.productHasIngredientStuff,
+                workSkill = source.workSkill,
+                workSkillLearnFactor = source.workSkillLearnFactor,
+                skillRequirements = source.skillRequirements.ListFullCopyOrNull(),
+                recipeUsers = targetUsers,
+                unfinishedThingDef = GeneratedUnfinishedBulkItems,
+                effectWorking = source.effectWorking,
+                soundWorking = source.soundWorking,
+                allowMixingIngredients = source.allowMixingIngredients,
+                defaultIngredientFilter = source.defaultIngredientFilter,
+                researchPrerequisite = source.researchPrerequisite,
+                factionPrerequisiteTags = source.factionPrerequisiteTags
+            };
+
+            if (!Ad2Mod.Settings.UseSameQualityForAll && source.products[0].thingDef.HasComp(typeof(CompQuality)))
+            {
+                for (int index = 0; index < factor; index++)
+                    generated.products.Add(new ThingDefCountClass(source.products[0].thingDef, source.products[0].count));
+            }
+            else
+            {
+                generated.products.Add(new ThingDefCountClass(
+                    source.products[0].thingDef, source.products[0].count * factor));
+            }
+
+            List<IngredientCount> newIngredients = new List<IngredientCount>();
+            foreach (IngredientCount ingredient in source.ingredients)
+            {
+                IngredientCount newIngredient = new IngredientCount();
+                newIngredient.SetBaseCount(ingredient.GetBaseCount() * factor);
+                newIngredient.filter = ingredient.filter;
+                newIngredients.Add(newIngredient);
+            }
+
+            generated.ingredients = newIngredients;
+            generated.workAmount = source.WorkAmountTotal(null) * factor;
+
+            Type ingredientValueGetterClass = (Type)Traverse.Create(source)
+                .Field("ingredientValueGetterClass").GetValue();
+            Traverse.Create(generated).Field("ingredientValueGetterClass")
+                .SetValue(ingredientValueGetterClass);
+
+            return generated;
+        }
+
+        private static void genRecipes()
+        {
+            List<ThingDef> recipesUsers = new List<ThingDef>();
+
+            foreach (RecipeDef recipe in DefDatabase<RecipeDef>.AllDefsListForReading)
+            {
+                if (recipe.products.Count != 1 || recipe.ingredients.Count == 0)
+                    continue;
+                if (!Ad2Mod.Settings.MakeBulkForQuality &&
+                    recipe.products[0].thingDef.HasComp(typeof(CompQuality)))
+                    continue;
+                if (Ad2Mod.Settings.UseMaxTimeCutoff &&
+                    recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60)
+                    continue;
+
+                Dictionary<int, HashSet<ThingDef>> factorTargets =
+                    Ad2Mod.Settings.GetApplicableTargets(recipe);
+
+                foreach (KeyValuePair<int, HashSet<ThingDef>> entry in factorTargets.OrderBy(entry => entry.Key))
+                {
+                    int factor = entry.Key;
+                    if (Ad2Mod.Settings.UseMaxTimeCutoff &&
+                        (double)factor * recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60d)
+                        continue;
+
+                    List<ThingDef> targetUsers = entry.Value
+                        .Where(user => user != null)
+                        .ToList();
+                    if (targetUsers.Count == 0)
+                        continue;
+
+                    RecipeDef generated = mkNewRecipe(recipe, factor, targetUsers);
+                    if (generated == null)
+                    {
+                        logMessage("Could not generate a bulk recipe for " + recipe.defName, false, true);
+                        continue;
+                    }
+
+                    generated.ResolveReferences();
+                    DefDatabase<RecipeDef>.Add(generated);
+                    rememberNewRecipe(recipe, generated);
+                    dictUsers[generated] = new HashSet<ThingDef>(targetUsers);
+
+                    foreach (ThingDef user in targetUsers)
+                    {
+                        if (!recipesUsers.Contains(user))
+                            recipesUsers.Add(user);
+                    }
+                }
+            }
+
+            // Invalidate cached recipe lists after all generated Defs have been registered.
+            foreach (ThingDef user in recipesUsers)
+                Traverse.Create(user).Field("allRecipesCached").SetValue(null);
+        }
     }
 }

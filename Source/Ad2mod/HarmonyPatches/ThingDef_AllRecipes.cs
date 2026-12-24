@@ -1,48 +1,46 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
 using Verse;
 
-namespace Ad2mod;
-
-[HarmonyPatch(typeof(ThingDef), nameof(ThingDef.AllRecipes), MethodType.Getter)]
-public static class ThingDef_AllRecipes
+namespace Ad2mod
 {
-    public static void Prefix(ref bool __state, List<RecipeDef> ___allRecipesCached)
+    [HarmonyPatch(typeof(ThingDef), nameof(ThingDef.AllRecipes), MethodType.Getter)]
+    public static class ThingDef_AllRecipes
     {
-        __state = ___allRecipesCached == null;
-    }
-
-    public static List<RecipeDef> Postfix(List<RecipeDef> __result, ref List<RecipeDef> ___allRecipesCached,
-        bool __state)
-    {
-        if (!__state)
+        public static void Prefix(ref bool __state, List<RecipeDef> ___allRecipesCached)
         {
-            return __result;
+            __state = ___allRecipesCached == null;
         }
 
-        var res = new List<RecipeDef>();
-        foreach (var r in __result)
+        public static List<RecipeDef> Postfix(
+            List<RecipeDef> __result,
+            ref List<RecipeDef> ___allRecipesCached,
+            bool __state,
+            ThingDef __instance)
         {
-            if (Ad2.IsNewRecipe(r))
+            if (!__state)
+                return __result;
+
+            List<RecipeDef> result = new List<RecipeDef>();
+            foreach (RecipeDef recipe in __result)
             {
-                continue;
+                if (Ad2.IsNewRecipe(recipe))
+                    continue;
+
+                result.Add(recipe);
+                List<RecipeDef> generatedRecipes = Ad2.GetNewRecipesList(recipe);
+                if (generatedRecipes == null)
+                    continue;
+
+                foreach (RecipeDef generated in generatedRecipes)
+                {
+                    if (Ad2.IsAvailableOn(generated, __instance))
+                        result.Add(generated);
+                }
             }
 
-            res.Add(r);
-            var newRList = Ad2.GetNewRecipesList(r);
-            if (newRList == null)
-            {
-                continue;
-            }
-
-            foreach (var nr in newRList)
-            {
-                res.Add(nr);
-            }
+            ___allRecipesCached = result;
+            return result;
         }
-
-        ___allRecipesCached = res;
-
-        return res;
     }
 }

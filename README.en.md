@@ -1,0 +1,75 @@
+# Bulk Recipe Generator (Lilly Edition)
+
+A RimWorld 1.7 mod that generates bulk variants of eligible recipes at game startup. Ingredient counts, product counts, and work amounts are scaled by the selected multiplier. Settings are organized into **presets**, each with its own multipliers and target workbenches and recipes.
+
+## Features
+
+- Create multiple presets, rename them, toggle them, reorder, duplicate, and delete them.
+- Define multiplier lists per preset and enable only the multipliers to generate. Multipliers are integers from 2 to 1,000,000.
+- Select workbenches and recipes independently for each preset, or enable all workbenches.
+- Browse workbenches and recipes by source mod.
+- Filter recipes by the Thing Category hierarchy of their products. Recipes without a product category remain available under a separate uncategorized entry.
+- Search, filter by all/selected/unselected, select or clear visible mod groups, and inspect selection counts.
+- Merge targets when multiple presets request the same source recipe and multiplier, avoiding duplicate generated recipe Defs.
+
+## Preset target rules
+
+A preset must be active and have at least one enabled multiplier.
+
+| Target configuration | Scope |
+|---|---|
+| All workbenches on, no recipe selection | All eligible recipes on all workbenches |
+| All workbenches on, recipes selected | Selected recipes on every workbench that can use them |
+| All workbenches off, workbenches selected only | Every eligible recipe available on the selected workbenches |
+| All workbenches off, recipes selected only | Selected recipes on every workbench that can use them |
+| Both workbenches and recipes selected | Only selected recipes available on the selected workbenches |
+| All workbenches off, no targets selected | No generated recipes |
+
+When both target types are specified, they are combined with AND semantics. Selecting a recipe and a workbench creates a variant only when that recipe is usable at that workbench. Enabling **All workbenches** ignores the individual workbench selection.
+
+When several presets request the same multiplier for the same source recipe, the mod creates one generated Def and merges the applicable workbench set. It does not create duplicate recipe definitions for overlapping targets.
+
+## Setup
+
+1. Enable Harmony and Bulk Recipe Generator.
+2. Open the mod options and create a preset or edit the default preset.
+3. Check the multipliers that should be generated. Add a new integer multiplier from 2 to 1,000,000 when needed.
+4. Use **Select workbenches** and **Select recipes** to choose targets. Search, mod filters, category filters, and selection-state filters can be combined.
+5. Save the settings and restart the game.
+6. Use the generated bulk variants in the workbench bill list. When the context-menu option is enabled, right-click an original recipe to choose one of its bulk variants.
+
+Recipe Defs are generated at game startup. Changes to multipliers, targets, or the maximum work amount limit require a restart; saving the options does not regenerate Defs in the running session.
+
+## Global options
+
+- **Verbose logging**: emits additional diagnostic messages.
+- **Put recipes in context menu**: shows generated variants in the original recipe's right-click menu. When disabled, generated entries appear directly in the workbench recipe list.
+- **Generate bulk recipes for quality items**: allows recipes whose products have a quality component.
+- **Same quality for all items**: applies the same quality to all output items of a quality-product bulk recipe.
+- **Maximum work amount limit**: skips a variant when the source recipe or its scaled work amount exceeds the configured limit.
+- **Remove bills using generated bulk recipes**: finds and removes bills using generated recipes from colonist-owned worktables on currently loaded maps. Review the target count before using it.
+
+## Existing settings and save data
+
+On the first load after upgrading, the previous global multiplier list and enabled multiplier list are migrated into a default preset. That preset targets all workbenches to preserve the previous behavior. You do not need to recreate the old multiplier configuration.
+
+Bills that use generated recipe Defs can remain in save data. Remove those bills before uninstalling the mod. The removal option targets bills on colonist-owned worktables on currently loaded maps.
+
+## Compatibility
+
+- Supported game version: RimWorld 1.7
+- Required dependency: Harmony
+- Package ID: **lilly.bulkrecipegenerator**
+- Recipes are discovered from loaded Defs. Compatibility with every mod combination or custom crafting system is not guaranteed.
+
+## Credits and license
+
+This Lilly Edition is a separately packaged version based on Lowlofir's original Bulk Recipe Generator and Mlie's continuation. It is not the original Workshop distribution and does not imply endorsement by the original or continuation authors.
+
+- Original project: https://ludeon.com/forums/index.php?topic=48838.0
+- Original source: https://github.com/Lowlofir/BulkRecipeGenerator
+- Continued work by Mlie: https://github.com/emipa606/BulkRecipeGenerator
+- Continued Workshop page: https://steamcommunity.com/sharedfiles/filedetails/?id=2377889028
+- Lilly Edition source: https://github.com/RimWorldLilly/BulkRecipeGenerator
+
+The retained license is MIT. Preserve the applicable copyright and license notices in [LICENSE.md](LICENSE.md) when redistributing this mod or substantial portions of its source.

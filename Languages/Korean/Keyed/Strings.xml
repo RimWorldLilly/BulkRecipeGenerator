@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <BRG.settingsCategory>Bulk Recipe Generator</BRG.settingsCategory>
+  <BRG.logging>상세 로그</BRG.logging>
+  <BRG.logginginfo>디버깅을 위한 상세 로그를 출력합니다.</BRG.logginginfo>
+  <BRG.modversion>설치된 모드 버전: {0}</BRG.modversion>
+  <BRG.global>전역 설정 (일부 변경은 게임 재시작 필요)</BRG.global>
+  <BRG.apply>적용</BRG.apply>
+  <BRG.useMaxTimeCutoff>최대 작업량 제한 사용</BRG.useMaxTimeCutoff>
+  <BRG.useMaxTimeCutoffInfo>활성화하면 배율 적용 후 작업량이 지정한 제한을 넘는 레시피는 생성하지 않습니다.</BRG.useMaxTimeCutoffInfo>
+  <BRG.maxtimecutoff>최대 작업 시간</BRG.maxtimecutoff>
+  <BRG.maxtimecutoffchange>대량 제작 레시피의 최대 작업 시간이 {0}(초)로 설정되었습니다. 게임을 재시작해야 적용됩니다.</BRG.maxtimecutoffchange>
+  <BRG.addMultiplier>배율 추가</BRG.addMultiplier>
+  <BRG.removeMultiplier>제거</BRG.removeMultiplier>
+  <BRG.add>추가</BRG.add>
+  <BRG.invalidMultiplier>2부터 1,000,000 사이의 중복되지 않는 정수를 입력하세요.</BRG.invalidMultiplier>
+  <BRG.invalidTime>올바른 정수를 입력하세요.</BRG.invalidTime>
+  <BRG.contextmenu>원본 레시피의 우클릭 메뉴에 표시</BRG.contextmenu>
+  <BRG.contextmenuinfo>대량 제작 레시피를 제작대 목록에 직접 나열하는 대신 원본 레시피의 우클릭 메뉴에 표시합니다.</BRG.contextmenuinfo>
+  <BRG.qualityitems>품질이 있는 제품의 대량 제작 레시피 생성</BRG.qualityitems>
+  <BRG.qualityitemsinfo>품질이 있는 아이템을 생산하는 레시피에도 대량 제작 변형을 생성합니다.</BRG.qualityitemsinfo>
+  <BRG.sameforall>모든 제품에 동일한 품질 적용</BRG.sameforall>
+  <BRG.sameforallinfo>품질이 있는 제품을 여러 개 생산할 때 모든 제품에 같은 품질을 적용합니다.</BRG.sameforallinfo>
+  <BRG.removerecipes>현재 저장에서 대량 제작 레시피를 사용하는 제작 명령 제거</BRG.removerecipes>
+  <BRG.billsremoved>{0}개의 제작 명령을 제거했습니다.</BRG.billsremoved>
+  <BRG.removeBillsUnavailable>현재 저장의 제작 명령을 검색할 수 없습니다.</BRG.removeBillsUnavailable>
+  <BRG.presets>프리셋</BRG.presets>
+  <BRG.selectedPreset>선택한 프리셋</BRG.selectedPreset>
+  <BRG.presetName>이름</BRG.presetName>
+  <BRG.enabled>사용</BRG.enabled>
+  <BRG.disabled>사용 안 함</BRG.disabled>
+  <BRG.presetMultipliers>이 프리셋에서 생성할 배율</BRG.presetMultipliers>
+  <BRG.targets>적용 대상</BRG.targets>
+  <BRG.allWorkbenches>모든 제작대에 적용</BRG.allWorkbenches>
+  <BRG.allWorkbenchesInfo>활성화하면 아래의 개별 제작대 선택을 무시하고 해당 프리셋의 레시피를 모든 제작대에 적용합니다.</BRG.allWorkbenchesInfo>
+  <BRG.allWorkbenchesSummary>모든 제작대</BRG.allWorkbenchesSummary>
+  <BRG.selectedWorkbenchesSummary>선택한 제작대 {0}개</BRG.selectedWorkbenchesSummary>
+  <BRG.selectedRecipesSummary>선택한 레시피 {0}개</BRG.selectedRecipesSummary>
+  <BRG.selectWorkbenches>제작대 선택 ({0})</BRG.selectWorkbenches>
+  <BRG.selectRecipes>레시피 선택 ({0})</BRG.selectRecipes>
+  <BRG.targetRule>레시피와 제작대를 모두 선택하면 해당 조합에만 생성합니다. 한쪽만 선택하면 다른 쪽은 제한하지 않습니다. 적용 대상이 없는 프리셋은 아무 레시피도 생성하지 않습니다.</BRG.targetRule>
+  <BRG.newPreset>새 프리셋</BRG.newPreset>
+  <BRG.duplicatePreset>복제</BRG.duplicatePreset>
+  <BRG.confirmRemove>“{0}” 프리셋을 삭제할까요?</BRG.confirmRemove>
+  <BRG.delete>삭제</BRG.delete>
+  <BRG.cancel>취소</BRG.cancel>
+  <BRG.save>설정 저장</BRG.save>
+  <BRG.search>검색:</BRG.search>
+  <BRG.filterAll>전체</BRG.filterAll>
+  <BRG.filterSelected>선택됨</BRG.filterSelected>
+  <BRG.filterUnselected>선택 안 됨</BRG.filterUnselected>
+  <BRG.mods>모드</BRG.mods>
+  <BRG.allMods>모든 모드</BRG.allMods>
+  <BRG.categories>카테고리</BRG.categories>
+  <BRG.allCategories>모든 카테고리</BRG.allCategories>
+  <BRG.noCategory>분류 없음</BRG.noCategory>
+  <BRG.selectAll>전체 선택</BRG.selectAll>
+  <BRG.clear>해제</BRG.clear>
+  <BRG.selectedCount>전체 선택: {0}</BRG.selectedCount>
+  <BRG.visibleSelectedCount>현재 표시된 선택: {0}</BRG.visibleSelectedCount>
+  <BRG.noMatchingDefs>조건에 맞는 항목이 없습니다.</BRG.noMatchingDefs>
+  <BRG.workbenchSelector>제작대 선택</BRG.workbenchSelector>
+  <BRG.recipeSelector>레시피 선택</BRG.recipeSelector>
+  <BRG.restartRequired>프리셋과 전역 생성 설정을 적용하려면 게임을 재시작해야 합니다.</BRG.restartRequired>
+  <BRG.addPreset>프리셋 추가</BRG.addPreset>
+  <BRG.copySuffix>복사본</BRG.copySuffix>
+</LanguageData>

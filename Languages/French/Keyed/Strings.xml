@@ -20,6 +20,57 @@
   <BRG.sameforall>Qualité identique pour tous les articles</BRG.sameforall>
   <BRG.sameforallinfo>Les recettes qui produisent des objets ayant une qualité utiliseront la même qualité pour tous les objets créés. L'inspiration s'applique à tous les objets créés.</BRG.sameforallinfo>
   <BRG.world>Paramètres du monde</BRG.world>
-  <BRG.removerecipes>Supprimer les recettes modifiées de la sauvegarde ({0} trouvées)</BRG.removerecipes>
+  <BRG.removerecipes>Supprimer les ordres utilisant des recettes en vrac générées</BRG.removerecipes>
   <BRG.billsremoved>{0} factures supprimées</BRG.billsremoved>
+
+  <BRG.settingsCategory>Bulk Recipe Generator</BRG.settingsCategory>
+  <BRG.presets>Préréglages</BRG.presets>
+  <BRG.selectedPreset>Préréglage sélectionné</BRG.selectedPreset>
+  <BRG.presetName>Nom</BRG.presetName>
+  <BRG.enabled>Activé</BRG.enabled>
+  <BRG.disabled>Désactivé</BRG.disabled>
+  <BRG.presetMultipliers>Multiplicateurs générés par ce préréglage</BRG.presetMultipliers>
+  <BRG.targets>Cibles</BRG.targets>
+  <BRG.allWorkbenches>Appliquer à tous les ateliers</BRG.allWorkbenches>
+  <BRG.allWorkbenchesInfo>Lorsque cette option est activée, la sélection individuelle des ateliers est ignorée.</BRG.allWorkbenchesInfo>
+  <BRG.allWorkbenchesSummary>Tous les ateliers</BRG.allWorkbenchesSummary>
+  <BRG.selectedWorkbenchesSummary>{0} ateliers sélectionnés</BRG.selectedWorkbenchesSummary>
+  <BRG.selectedRecipesSummary>{0} recettes sélectionnées</BRG.selectedRecipesSummary>
+  <BRG.selectWorkbenches>Choisir les ateliers ({0})</BRG.selectWorkbenches>
+  <BRG.selectRecipes>Choisir les recettes ({0})</BRG.selectRecipes>
+  <BRG.targetRule>Si les recettes et les ateliers sont sélectionnés, seules les combinaisons correspondantes sont générées. Si un seul type de cible est sélectionné, l'autre côté n'est pas limité. Sans cible, aucune recette n'est générée.</BRG.targetRule>
+  <BRG.newPreset>Nouveau préréglage</BRG.newPreset>
+  <BRG.duplicatePreset>Dupliquer</BRG.duplicatePreset>
+  <BRG.confirmRemove>Supprimer le préréglage « {0} » ?</BRG.confirmRemove>
+  <BRG.delete>Supprimer</BRG.delete>
+  <BRG.cancel>Annuler</BRG.cancel>
+  <BRG.save>Enregistrer</BRG.save>
+  <BRG.search>Rechercher :</BRG.search>
+  <BRG.filterAll>Tous</BRG.filterAll>
+  <BRG.filterSelected>Sélectionnés</BRG.filterSelected>
+  <BRG.filterUnselected>Non sélectionnés</BRG.filterUnselected>
+  <BRG.mods>Mods</BRG.mods>
+  <BRG.allMods>Tous les mods</BRG.allMods>
+  <BRG.categories>Catégories</BRG.categories>
+  <BRG.allCategories>Toutes les catégories</BRG.allCategories>
+  <BRG.noCategory>Sans catégorie</BRG.noCategory>
+  <BRG.selectAll>Tout sélectionner</BRG.selectAll>
+  <BRG.clear>Effacer</BRG.clear>
+  <BRG.selectedCount>Total sélectionné : {0}</BRG.selectedCount>
+  <BRG.visibleSelectedCount>Sélection visible : {0}</BRG.visibleSelectedCount>
+  <BRG.noMatchingDefs>Aucun élément correspondant.</BRG.noMatchingDefs>
+  <BRG.workbenchSelector>Choisir les ateliers</BRG.workbenchSelector>
+  <BRG.recipeSelector>Choisir les recettes</BRG.recipeSelector>
+  <BRG.restartRequired>Redémarrez le jeu pour appliquer les préréglages et les paramètres de génération.</BRG.restartRequired>
+  <BRG.invalidTime>Saisissez un nombre entier valide.</BRG.invalidTime>
+  <BRG.removeBillsUnavailable>Impossible d'analyser les ordres utilisant des recettes générées dans la sauvegarde actuelle.</BRG.removeBillsUnavailable>
+
+  <BRG.useMaxTimeCutoff>Appliquer la limite de temps de travail</BRG.useMaxTimeCutoff>
+  <BRG.useMaxTimeCutoffInfo>Lorsque cette option est activée, les recettes dépassant la limite de travail après multiplication sont exclues.</BRG.useMaxTimeCutoffInfo>
+  <BRG.addPreset>Ajouter un préréglage</BRG.addPreset>
+  <BRG.removeMultiplier>Supprimer</BRG.removeMultiplier>
+  <BRG.addMultiplier>Ajouter un multiplicateur</BRG.addMultiplier>
+  <BRG.add>Ajouter</BRG.add>
+  <BRG.invalidMultiplier>Saisissez un entier unique compris entre 2 et 1 000 000.</BRG.invalidMultiplier>
+  <BRG.copySuffix>copie</BRG.copySuffix>
 </LanguageData>

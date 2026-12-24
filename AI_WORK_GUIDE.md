@@ -1,0 +1,129 @@
+# AI_WORK_GUIDE.md — Bulk Recipe Generator (Lilly Edition)
+
+> 작업 전 [메인 README](README.md)와 [RimWorldModBase 공통 개발 지침](https://github.com/RimWorldLilly/RimWorldModBase/blob/master/README.MD)을 읽는다. 이어서 현재 작업에 해당하는 공통 SKILL.md를 실제로 연다.
+
+## 1. 프로젝트 정보
+
+- 모드 이름: Bulk Recipe Generator (Lilly Edition)
+- PackageId: lilly.bulkrecipegenerator
+- AssemblyName: Ad2mod
+- RootNamespace: Ad2mod
+- Harmony ID: com.local.anon.ad2 (기존 ID 유지)
+- GitHub: https://github.com/RimWorldLilly/BulkRecipeGenerator
+- 기본 브랜치: main
+- 대상 게임: RimWorld 1.7 전용
+- 빌드 도구: .NET SDK 10
+- 의존성: Harmony 3.0, VersionFromManifest NuGet 패키지
+- 원본: Lowlofir, 후속 작업: Mlie
+- 현재 작업 범위: 전역 배율에서 프리셋별 배율·제작대·레시피 대상으로 전환
+
+## 2. 실제 프로젝트 구조
+
+| 경로 | 역할 |
+|---|---|
+| Source/Ad2mod/Ad2mod.csproj | .NET 10 프로젝트, RimWorld 1.7 및 Harmony 참조 |
+| Source/Ad2mod/Ad2.cs | 배율 레시피 Def 생성, 원본/생성 레시피 관계, 생성 대상 제작대 추적 |
+| Source/Ad2mod/Ad2Mod.cs | 전역 옵션 및 프리셋 관리 Mod Options UI |
+| Source/Ad2mod/Ad2Settings.cs | 설정 직렬화, 구버전 설정 마이그레이션, 프리셋 적용 대상 판정 |
+| Source/Ad2mod/BulkRecipePreset.cs | 프리셋 데이터와 Scribe 직렬화 |
+| Source/Ad2mod/DefIdentity.cs | packageId + defName 기반 Def 안정 키 |
+| Source/Ad2mod/DefSelectionWindow.cs | 프리셋별 제작대·레시피 선택 UI |
+| Source/Ad2mod/HarmonyPatches/ThingDef_AllRecipes.cs | 제작대별 생성 레시피 노출 필터 |
+| Source/Ad2mod/HarmonyPatches/FloatMenuOption_DoGUI.cs | 원본 레시피 우클릭 메뉴의 제작대 대상 필터 |
+| Source/Ad2mod/HarmonyPatches/ | 기존 BillStack 및 FloatMenu 상호작용 패치 |
+| 1.7/Defs/Things_Misc.xml | 생성 레시피의 미완성 아이템 Def |
+| 1.7/Assemblies/Ad2mod.dll | 게임에 배포되는 모드 어셈블리 |
+| Build.bat | 저장소 루트의 로컬 Release 빌드 |
+| .github/workflows/build.yml | Windows/.NET 10 Release CI 및 생성 DLL 반영 |
+| Languages/*/Keyed/Strings.xml | 다국어 옵션·선택 창 문자열 |
+| About/About.xml | PackageId, 1.7 지원 및 모드 메타데이터 |
+| Textures/Lilly_64.png | Mod Options 아이콘 |
+
+## 3. 사용자 확정 기능 및 대상 규칙
+
+- 배율 목록과 활성 배율은 프리셋별로 독립 저장한다.
+- 프리셋마다 제작대와 레시피를 독립 선택한다.
+- 모든 제작대 적용 체크박스를 제공한다.
+- 활성 프리셋에 대해 다음 조건을 사용한다.
+  - 모든 제작대 활성 + 레시피 미선택: 모든 적격 레시피와 제작대
+  - 모든 제작대 활성 + 레시피 선택: 선택 레시피를 사용하는 모든 제작대
+  - 모든 제작대 비활성 + 제작대만 선택: 선택 제작대의 모든 적격 레시피
+  - 모든 제작대 비활성 + 레시피만 선택: 선택 레시피를 사용하는 모든 제작대
+  - 두 대상 모두 선택: 레시피와 제작대가 모두 일치하는 조합(AND)
+  - 모든 제작대 비활성 + 대상 미선택: 미적용
+- 모든 제작대 적용이 켜져 있으면 개별 제작대 선택은 무시한다.
+- 동일 원본 레시피와 동일 배율을 여러 프리셋이 요청하면 제작대 집합을 합쳐 하나의 생성 Def만 만든다.
+- 제작대 선택창은 모드 목록 + 제작대 목록의 2열이다.
+- 레시피 선택창은 모드 목록 + 생산물 카테고리 목록 + 레시피 목록의 3열이다.
+- 카테고리는 RecipeDef.products의 ThingDef.thingCategories와 부모 카테고리를 기반으로 하며 분류 없는 레시피를 별도 제공한다.
+- 검색, 모드/카테고리 필터, 전체/선택됨/선택 안 됨 필터를 결합한다. 선택 상태는 필터 변경으로 초기화하지 않는다.
+- 그룹의 전체 선택/해제는 현재 화면에 필터링된 항목에만 적용한다.
+- Def 선택 키는 packageId::defName을 사용한다. 기존 defName-only 키도 적용 판정에서 읽고 선택창 저장 시 안정 키로 변환한다.
+- UI 및 적용 대상 변경은 저장 데이터와 무관하게 다음 게임 시작 시 생성되는 Def 목록에 반영된다. 변경 후 재시작이 필요하다.
+
+## 4. 구버전 설정 마이그레이션
+
+구버전은 설정 최상위에 multipliers 및 enabledMultipliers 목록을 저장했다. 새 설정에서 presets가 비어 있는 상태로 이 두 키를 읽으면 이전 값을 기본 프리셋에 복사한다. 해당 기본 프리셋은 allWorkbenches=true로 생성해 구버전의 전역 배율 적용 동작을 유지한다.
+
+기존 옵션의 max work cutoff, 품질 제품 생성, 모든 제품 동일 품질, 우클릭 메뉴, 상세 로그 설정 키는 유지한다. 구버전 키 또는 저장 데이터를 임의 삭제하거나 이름 변경하지 않는다.
+
+## 5. 생성 레시피와 제작대 노출
+
+- 대상은 원본과 동일하게 재료가 있고 제품이 하나인 적격 RecipeDef다.
+- 최대 작업량 옵션이 켜져 있으면 원본 작업량과 배율 적용 후 작업량을 모두 검사한다.
+- 품질 제품 포함 여부와 모든 제품 동일 품질 처리는 기존 전역 옵션을 유지한다.
+- 변형 RecipeDef의 recipeUsers에는 해당 배율을 사용할 수 있는 제작대만 전달한다.
+- ThingDef.AllRecipes 캐시에서 생성 레시피를 추가할 때 현재 ThingDef가 허용 제작대인지 확인한다.
+- 우클릭 메뉴 경로에서도 현재 Building_WorkTable의 def를 확인한다.
+- 동일 팩터의 대상 제작대 집합은 프리셋 처리 과정에서 합친다. 서로 다른 팩터는 별도의 변형 레시피다.
+- Def는 게임 시작 시 생성되므로 설정 변경 뒤 실행 중인 게임의 Def를 재생성하지 않는다.
+- 제거 기능은 현재 로드된 맵에서 정착민 소유 Building_WorkTable의 BillStack을 조사한다.
+
+## 6. 성능 및 안정성 주의
+
+- 프리셋·Def 대상 목록을 매 틱 또는 UI 프레임마다 재생성하지 않는다.
+- 설정 전체 정규화는 로드·저장 시점에 수행하고 Def 생성 경로는 검증된 설정을 읽기 전용으로 사용한다.
+- 대량 Def 선택 UI에서 필터는 선택 집합을 변경하지 않는다. 그룹 일괄 선택/해제만 현재 필터 결과를 대상으로 한다.
+- Def 식별에 defName 단독 키를 새로 도입하지 않는다. 모드 간 동명 Def 충돌을 방지하도록 packageId::defName을 유지한다.
+- 미로드/삭제된 모드 Def가 저장 키에 남아도 게임을 중단하지 않는다.
+- 레시피를 생성하지 않는 프리셋은 작업대·레시피 대상이 모두 비어 있고 모든 제작대도 꺼진 상태인지 확인한다.
+- Harmony 패치의 대상 시그니처와 1.7 실제 참조 DLL 호환성은 CI 빌드 및 게임 내에서 별도 검증한다.
+
+## 7. 빌드 기준
+
+- 실제 프로젝트: Source/Ad2mod/Ad2mod.csproj
+- 출력: 1.7/Assemblies/Ad2mod.dll
+- 로컬 빌드: 저장소 루트 Build.bat
+- 참조: RimWorld 1.7 게임 루트의 Assembly-CSharp.dll, UnityStubs.dll 및 Harmony 3.0의 0Harmony.dll
+- CI는 RimWorldModBase/dll 참조 DLL을 체크아웃한 후 GameRoot와 HarmonyPath를 절대경로 MSBuild 속성으로 전달한다.
+- 로컬 Build.bat의 상대경로는 모드 루트 기준이며 csproj의 GameRoot는 프로젝트 디렉터리 기준으로 계산한다.
+- 참조 DLL, bin, obj, PDB, 로그는 커밋하지 않는다. 기존 출력 위치의 모드 DLL만 반영한다.
+- GitHub Actions가 실제로 성공한 뒤에만 CI 빌드 성공으로 기록한다. CI 컴파일과 게임 실행 테스트를 구분한다.
+
+## 8. 문서·번역·출처
+
+- README.md는 한국어·영어·프랑스어·독일어·중국어 간체 상세 설명서로 연결한다.
+- UI 문자열은 Languages/Korean, English, French, German, ChineseSimplified에 제공한다.
+- 지원 언어 또는 기능이 달라지면 About 및 각 언어 설명서를 함께 갱신한다.
+- 원본 저작권 및 MIT 조건을 LICENSE.md에서 유지한다.
+- 원본: https://github.com/Lowlofir/BulkRecipeGenerator
+- 후속 작업: https://github.com/emipa606/BulkRecipeGenerator
+- 별도 Lilly Edition: https://github.com/RimWorldLilly/BulkRecipeGenerator
+
+## 9. 검증 상태
+
+작업 중에는 완료 여부를 실제 검사와 일치시킨다.
+
+- [ ] .NET 10 Release CI 빌드 성공 확인
+- [ ] 1.7/Assemblies/Ad2mod.dll 생성·반영 확인
+- [ ] 구버전 전역 배율 설정의 기본 프리셋 마이그레이션 확인
+- [ ] 프리셋별 배율 활성/비활성 및 복제·순서·삭제 확인
+- [ ] 제작대만 선택, 레시피만 선택, 두 대상 AND, 모든 제작대 동작 확인
+- [ ] 동일 레시피·배율을 요청하는 프리셋의 대상 합집합 및 중복 Def 방지 확인
+- [ ] 다른 모드의 동명 Def 및 저장 키 안정성 확인
+- [ ] 검색·모드·카테고리·선택 상태 필터와 그룹 일괄 선택 확인
+- [ ] Bill 목록과 원본 우클릭 메뉴가 선택 제작대에서만 변형 레시피를 노출하는지 확인
+- [ ] 저장/로드 및 기존 Bill 제거 옵션 확인
+- [ ] 실제 RimWorld 1.7에서 모드 로드, Mod Options UI 및 게임 내 Bill 기능 확인
+
+코드 검토, CI 컴파일 및 실제 RimWorld 게임 테스트는 서로 다른 검증 단계다. 실행하지 않은 게임 내 검증은 완료로 표시하지 않는다.

@@ -1,0 +1,79 @@
+name: Build and commit mod DLL
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bulk-recipe-generator-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out mod repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check out RimWorldModBase reference DLLs
+        uses: actions/checkout@v6
+        with:
+          repository: RimWorldLilly/RimWorldModBase
+          ref: master
+          path: .build/RimWorldModBase
+          sparse-checkout: dll
+          persist-credentials: false
+
+      - name: Set up .NET SDK 10
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build mod
+        shell: pwsh
+        run: |
+          $referenceRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase/dll"
+          $harmonyPath = Join-Path $referenceRoot "0Harmony.dll"
+          dotnet build "Source/Ad2mod/Ad2mod.csproj" --configuration Release --nologo "-p:GameRoot=$referenceRoot" "-p:HarmonyPath=$harmonyPath"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "1.7/Assemblies/Ad2mod.dll")) {
+            throw "Build succeeded but 1.7/Assemblies/Ad2mod.dll was not created."
+          }
+
+      - name: Update cumulative patch version and commit built DLL
+        shell: pwsh
+        run: |
+          $commitCount = [int](git rev-list --count HEAD) + 1
+          $version = "1.10.$commitCount"
+
+          $aboutPath = "About/About.xml"
+          $about = [System.IO.File]::ReadAllText($aboutPath)
+          $about = [regex]::Replace($about, '(<modVersion[^>]*>)[^<]*(</modVersion>)', "`$1$version`$2")
+          [System.IO.File]::WriteAllText($aboutPath, $about, [System.Text.UTF8Encoding]::new($false))
+
+          $changeLogPath = "CHANGELOG.txt"
+          $changeLog = [System.IO.File]::ReadAllText($changeLogPath)
+          $lines = $changeLog -split "`r?`n"
+          if ($lines.Length -gt 0) {
+            $lines[0] = "v$version"
+            [System.IO.File]::WriteAllText($changeLogPath, ($lines -join "`r`n"), [System.Text.UTF8Encoding]::new($false))
+          }
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "1.7/Assemblies/Ad2mod.dll" "About/About.xml" "CHANGELOG.txt"
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "The DLL and version metadata are unchanged; no commit is required."
+            exit 0
+          }
+          git commit -m "Build: update 1.7 mod DLL and version metadata [skip ci]"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push origin "HEAD:$env:GITHUB_REF_NAME"

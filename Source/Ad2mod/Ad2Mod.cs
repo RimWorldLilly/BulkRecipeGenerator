@@ -1,148 +1,551 @@
+using System;
+using System.Collections.Generic;
 using Mlie;
 using RimWorld;
 using UnityEngine;
 using Verse;
 
-namespace Ad2mod;
-
-internal class Ad2Mod : Mod
+namespace Ad2mod
 {
-    public static Ad2Settings Settings;
-    private static string currentVersion;
-    private readonly NumField defaultMaxTimeField = new(0, int.MaxValue);
-    private string multiplierBuffer = "2";
-
-    public Ad2Mod(ModContentPack content) : base(content)
+    public class Ad2Mod : Mod
     {
-        Settings = GetSettings<Ad2Settings>();
-        currentVersion = VersionFromManifest.GetVersionFromModMetaData(content.ModMetaData);
-    }
+        public static Ad2Settings Settings;
+        private static string currentVersion;
 
-    public override string SettingsCategory() => "Bulk recipe generator";
+        private const float GlobalPanelHeight = 118f;
+        private Vector2 presetScroll;
+        private Vector2 detailsScroll;
+        private int selectedPresetIndex;
+        private string multiplierBuffer = "2";
+        private string maxTimeBuffer;
+        private bool confirmDelete;
+        private BulkRecipePreset pendingDeletePreset;
 
-    public override void DoSettingsWindowContents(Rect inRect)
-    {
-        var x = inRect.x;
-        var y = inRect.y;
-        var lh = Text.LineHeight;
-        y += lh;
-        var rect = new Rect(x, y, 360, lh);
-        Widgets.CheckboxLabeled(rect, "BRG.logging".Translate(), ref Settings.VerboseLogging);
-        TooltipHandler.TipRegion(rect, "BRG.logginginfo".Translate());
-        y += lh;
-
-        Text.Font = GameFont.Medium;
-        Widgets.Label(new Rect(x, y, 200, Text.LineHeight), "BRG.global".Translate());
-        y += Text.LineHeight + 2;
-        Text.Font = GameFont.Small;
-        y += lh;
-
-        rect = new Rect(x, y, 360, lh);
-        Widgets.CheckboxLabeled(rect, "BRG.useMaxTimeCutoff".Translate(), ref Settings.UseMaxTimeCutoff);
-        TooltipHandler.TipRegion(rect, "BRG.useMaxTimeCutoffInfo".Translate());
-        y += lh;
-
-        if (Settings.UseMaxTimeCutoff)
+        public Ad2Mod(ModContentPack content) : base(content)
         {
-            if (defaultMaxTimeField.DoField(y, "BRG.maxtimecutoff".Translate(), ref Settings.MaxTimeCutoff))
-                Messages.Message("BRG.maxtimecutoffchange".Translate(Settings.MaxTimeCutoff), MessageTypeDefOf.NeutralEvent);
-            y += lh;
+            Settings = GetSettings<Ad2Settings>();
+            Settings.EnsureValid();
+            currentVersion = VersionFromManifest.GetVersionFromModMetaData(content.ModMetaData);
+            maxTimeBuffer = Settings.MaxTimeCutoff.ToString();
         }
 
-        rect = new Rect(x, y, 360, lh);
-        Widgets.Label(rect, "BRG.recipeMultipliers".Translate());
-        y += lh;
-        foreach (var factor in new System.Collections.Generic.List<int>(Settings.Multipliers))
+        public override string SettingsCategory()
         {
-            var enabled = Settings.IsFactorEnabled(factor);
-            var factorRect = new Rect(x, y, 280, lh);
-            Widgets.CheckboxLabeled(factorRect, factor + "x", ref enabled);
-            if (enabled)
+            return "BRG.settingsCategory".Translate();
+        }
+
+        public override void DoSettingsWindowContents(Rect inRect)
+        {
+            if (Settings == null)
+                return;
+
+            Settings.presets ??= new List<BulkRecipePreset>();
+            if (Settings.presets.Count == 0)
+                Settings.EnsureValid();
+
+            selectedPresetIndex = Mathf.Clamp(
+                selectedPresetIndex, 0, Settings.presets.Count - 1);
+
+            DrawGlobalOptions(new Rect(
+                inRect.x, inRect.y, inRect.width, GlobalPanelHeight));
+
+            float contentY = inRect.y + GlobalPanelHeight + 8f;
+            float contentHeight = Mathf.Max(180f, inRect.height - GlobalPanelHeight - 8f);
+            float leftWidth = Mathf.Clamp(inRect.width * 0.30f, 220f, 290f);
+
+            Rect leftRect = new Rect(inRect.x, contentY, leftWidth, contentHeight);
+            Rect rightRect = new Rect(
+                leftRect.xMax + 10f,
+                contentY,
+                inRect.width - leftWidth - 10f,
+                contentHeight);
+
+            DrawPresetList(leftRect);
+            DrawPresetDetails(rightRect, Settings.presets[selectedPresetIndex]);
+        }
+
+        private void DrawGlobalOptions(Rect rect)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(8f);
+            Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
+                "BRG.global".Translate());
+
+            float y = inner.y + 24f;
+            float lineHeight = Text.LineHeight;
+            float gap = 8f;
+            float columnWidth = (inner.width - gap * 2f) / 3f;
+
+            Widgets.CheckboxLabeled(
+                new Rect(inner.x, y, columnWidth, lineHeight),
+                "BRG.logging".Translate(),
+                ref Settings.VerboseLogging);
+            TooltipHandler.TipRegion(
+                new Rect(inner.x, y, columnWidth, lineHeight),
+                "BRG.logginginfo".Translate());
+
+            Widgets.CheckboxLabeled(
+                new Rect(inner.x + columnWidth + gap, y, columnWidth, lineHeight),
+                "BRG.contextmenu".Translate(),
+                ref Settings.UseRightClickMenu);
+            TooltipHandler.TipRegion(
+                new Rect(inner.x + columnWidth + gap, y, columnWidth, lineHeight),
+                "BRG.contextmenuinfo".Translate());
+
+            Widgets.CheckboxLabeled(
+                new Rect(inner.x + (columnWidth + gap) * 2f, y, columnWidth, lineHeight),
+                "BRG.qualityitems".Translate(),
+                ref Settings.MakeBulkForQuality);
+            TooltipHandler.TipRegion(
+                new Rect(inner.x + (columnWidth + gap) * 2f, y, columnWidth, lineHeight),
+                "BRG.qualityitemsinfo".Translate());
+
+            y += lineHeight + 2f;
+            float cutoffWidth = Mathf.Min(210f, inner.width * 0.28f);
+            Widgets.CheckboxLabeled(
+                new Rect(inner.x, y, cutoffWidth, lineHeight),
+                "BRG.useMaxTimeCutoff".Translate(),
+                ref Settings.UseMaxTimeCutoff);
+            TooltipHandler.TipRegion(
+                new Rect(inner.x, y, cutoffWidth, lineHeight),
+                "BRG.useMaxTimeCutoffInfo".Translate());
+
+            float fieldX = inner.x + cutoffWidth + 4f;
+            Widgets.Label(
+                new Rect(fieldX, y, 132f, lineHeight),
+                "BRG.maxtimecutoff".Translate());
+            fieldX += 134f;
+
+            maxTimeBuffer ??= Settings.MaxTimeCutoff.ToString();
+            maxTimeBuffer = Widgets.TextField(
+                new Rect(fieldX, y, 68f, lineHeight),
+                maxTimeBuffer);
+            fieldX += 72f;
+
+            if (Widgets.ButtonText(
+                new Rect(fieldX, y, 76f, lineHeight),
+                "BRG.apply".Translate()))
             {
-                if (!Settings.EnabledMultipliers.Contains(factor)) Settings.EnabledMultipliers.Add(factor);
+                if (int.TryParse(maxTimeBuffer, out int parsed))
+                {
+                    Settings.MaxTimeCutoff = Mathf.Max(0, parsed);
+                    maxTimeBuffer = Settings.MaxTimeCutoff.ToString();
+                    Messages.Message(
+                        "BRG.maxtimecutoffchange".Translate(Settings.MaxTimeCutoff),
+                        MessageTypeDefOf.NeutralEvent);
+                }
+                else
+                {
+                    maxTimeBuffer = Settings.MaxTimeCutoff.ToString();
+                    Messages.Message(
+                        "BRG.invalidTime".Translate(),
+                        MessageTypeDefOf.RejectInput,
+                        false);
+                }
             }
-            else Settings.EnabledMultipliers.Remove(factor);
-            if (Widgets.ButtonText(new Rect(x + 285, y, 65, lh), "BRG.removeMultiplier".Translate()))
-                Settings.RemoveMultiplier(factor);
-            y += lh;
-        }
 
-        Widgets.Label(new Rect(x, y, 150, lh), "BRG.addMultiplier".Translate());
-        multiplierBuffer = Widgets.TextField(new Rect(x + 155, y, 80, lh), multiplierBuffer);
-        if (Widgets.ButtonText(new Rect(x + 240, y, 110, lh), "BRG.add".Translate()))
-        {
-            if (int.TryParse(multiplierBuffer, out var factor) && Settings.AddMultiplier(factor))
-                multiplierBuffer = "2";
-            else
-                Messages.Message("BRG.invalidMultiplier".Translate(), MessageTypeDefOf.RejectInput, false);
-        }
-        y += lh;
-
-        rect = new Rect(x, y, 360, lh);
-        Widgets.CheckboxLabeled(rect, "BRG.contextmenu".Translate(), ref Settings.UseRightClickMenu);
-        TooltipHandler.TipRegion(rect, "BRG.contextmenuinfo".Translate());
-        y += lh;
-        rect = new Rect(x, y, 360, lh);
-        Widgets.CheckboxLabeled(rect, "BRG.qualityitems".Translate(), ref Settings.MakeBulkForQuality);
-        TooltipHandler.TipRegion(rect, "BRG.qualityitemsinfo".Translate());
-        y += lh;
-        if (Settings.MakeBulkForQuality)
-        {
-            rect = new Rect(x, y, 360, lh);
-            Widgets.CheckboxLabeled(rect, "BRG.sameforall".Translate(), ref Settings.UseSameQualityForAll);
-            TooltipHandler.TipRegion(rect, "BRG.sameforallinfo".Translate());
-            y += lh;
-        }
-
-        y += lh + 2;
-        if (Current.Game != null)
-        {
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(x, y, 200, Text.LineHeight), "BRG.world".Translate());
-            y += Text.LineHeight + 2;
-            Text.Font = GameFont.Small;
-            var bills = Ad2.FindRecipesUses();
-            var label = "BRG.removerecipes".Translate(bills.Count);
-            var width = Text.CalcSize(label).x + 64;
-            if (Widgets.ButtonText(new Rect(x, y, width, 32), label))
+            if (Settings.MakeBulkForQuality)
             {
-                foreach (var bill in bills) bill.billStack.Delete(bill);
-                Messages.Message("BRG.billsremoved".Translate(bills.Count), MessageTypeDefOf.NeutralEvent);
+                Widgets.CheckboxLabeled(
+                    new Rect(inner.xMax - 220f, y, 220f, lineHeight),
+                    "BRG.sameforall".Translate(),
+                    ref Settings.UseSameQualityForAll);
+                TooltipHandler.TipRegion(
+                    new Rect(inner.xMax - 220f, y, 220f, lineHeight),
+                    "BRG.sameforallinfo".Translate());
+            }
+
+            y += lineHeight + 2f;
+            if (Current.Game != null)
+            {
+                if (Widgets.ButtonText(
+                    new Rect(inner.x, y, 270f, lineHeight + 2f),
+                    "BRG.removerecipes".Translate()))
+                {
+                    try
+                    {
+                        List<Bill> bills = Ad2.FindRecipesUses();
+                        foreach (Bill bill in bills)
+                            bill.billStack.Delete(bill);
+
+                        Messages.Message(
+                            "BRG.billsremoved".Translate(bills.Count),
+                            MessageTypeDefOf.NeutralEvent);
+                    }
+                    catch (Exception exception)
+                    {
+                        Log.Warning("[BulkRecipeGenerator]: Could not scan current save for generated bills: " + exception);
+                        Messages.Message(
+                            "BRG.removeBillsUnavailable".Translate(),
+                            MessageTypeDefOf.RejectInput,
+                            false);
+                    }
+                }
+            }
+
+            if (currentVersion != null)
+            {
+                GUI.contentColor = Color.gray;
+                Widgets.Label(
+                    new Rect(inner.xMax - 220f, y, 220f, lineHeight),
+                    "BRG.modversion".Translate(currentVersion));
+                GUI.contentColor = Color.white;
             }
         }
 
-        if (currentVersion == null) return;
-        y += Text.LineHeight + 20;
-        GUI.contentColor = Color.gray;
-        Widgets.Label(new Rect(x, y, 200, Text.LineHeight), "BRG.modversion".Translate(currentVersion));
-        GUI.contentColor = Color.white;
-    }
-
-    private sealed class NumField(int min = 0, int max = 120)
-    {
-        private string buffer;
-
-        public bool DoField(float y, string label, ref int val)
+        private void DrawPresetList(Rect rect)
         {
-            var lh = Text.LineHeight;
-            buffer ??= val.ToString();
-            float x = 0;
-            var anchor = Text.Anchor;
-            Text.Anchor = TextAnchor.MiddleLeft;
-            Widgets.Label(new Rect(x, y, 200, lh), label);
-            Text.Anchor = anchor;
-            x += 200;
-            buffer = Widgets.TextField(new Rect(x, y, 60, lh), buffer);
-            x += 60;
-            if (!Widgets.ButtonText(new Rect(x, y, 100, lh), "BRG.apply".Translate())) return false;
-            if (int.TryParse(buffer, out var parsed))
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(8f);
+
+            Widgets.Label(
+                new Rect(inner.x, inner.y, inner.width, 26f),
+                "BRG.presets".Translate());
+
+            Rect listRect = new Rect(
+                inner.x,
+                inner.y + 28f,
+                inner.width,
+                Mathf.Max(30f, inner.height - 116f));
+
+            float viewHeight = Settings.presets.Count * 34f;
+            Rect viewRect = new Rect(
+                0f,
+                0f,
+                listRect.width - 16f,
+                Mathf.Max(listRect.height, viewHeight));
+
+            Widgets.BeginScrollView(listRect, ref presetScroll, viewRect);
+            for (int index = 0; index < Settings.presets.Count; index++)
             {
-                val = Util.Clamp(parsed, min, max);
-                buffer = val.ToString();
-                return true;
+                BulkRecipePreset preset = Settings.presets[index];
+                Rect row = new Rect(0f, index * 34f, viewRect.width, 30f);
+
+                if (index == selectedPresetIndex)
+                    Widgets.DrawHighlightSelected(row);
+
+                string label = preset.name;
+                if (!preset.active)
+                    label += " (" + "BRG.disabled".Translate() + ")";
+
+                if (Widgets.ButtonText(row, label))
+                {
+                    selectedPresetIndex = index;
+                    multiplierBuffer = "2";
+                    confirmDelete = false;
+                    pendingDeletePreset = null;
+                }
             }
-            buffer = val.ToString();
-            return false;
+            Widgets.EndScrollView();
+
+            float rowY = inner.yMax - 76f;
+            float firstWidth = (inner.width - 4f) / 2f;
+
+            if (Widgets.ButtonText(
+                new Rect(inner.x, rowY, firstWidth, 32f),
+                "BRG.addPreset".Translate()))
+            {
+                AddPreset();
+            }
+
+            if (Widgets.ButtonText(
+                new Rect(inner.x + firstWidth + 4f, rowY, firstWidth, 32f),
+                "BRG.duplicatePreset".Translate()))
+            {
+                DuplicatePreset();
+            }
+
+            rowY += 36f;
+            float buttonGap = 4f;
+            float buttonWidth = (inner.width - buttonGap * 2f) / 3f;
+
+            if (Widgets.ButtonText(
+                new Rect(inner.x, rowY, buttonWidth, 32f),
+                "↑"))
+                MovePreset(-1);
+
+            if (Widgets.ButtonText(
+                new Rect(inner.x + buttonWidth + buttonGap, rowY, buttonWidth, 32f),
+                "↓"))
+                MovePreset(1);
+
+            if (Widgets.ButtonText(
+                new Rect(inner.x + (buttonWidth + buttonGap) * 2f, rowY, buttonWidth, 32f),
+                "−"))
+                RequestRemovePreset();
+        }
+
+        private void DrawPresetDetails(Rect rect, BulkRecipePreset preset)
+        {
+            Widgets.DrawMenuSection(rect);
+            Rect inner = rect.ContractedBy(8f);
+
+            Rect footerRect = new Rect(
+                inner.x,
+                inner.yMax - 38f,
+                inner.width,
+                34f);
+            Rect scrollRect = new Rect(
+                inner.x,
+                inner.y,
+                inner.width,
+                Mathf.Max(40f, inner.height - 44f));
+
+            float contentHeight = 350f +
+                (preset.multipliers?.Count ?? 0) * 28f;
+            Rect viewRect = new Rect(
+                0f,
+                0f,
+                scrollRect.width - 16f,
+                Mathf.Max(scrollRect.height, contentHeight));
+
+            Widgets.BeginScrollView(scrollRect, ref detailsScroll, viewRect);
+            float y = 0f;
+
+            Widgets.Label(
+                new Rect(0f, y, viewRect.width, 26f),
+                "BRG.selectedPreset".Translate());
+            y += 30f;
+
+            Widgets.Label(
+                new Rect(0f, y, 88f, 28f),
+                "BRG.presetName".Translate());
+            preset.name = Widgets.TextField(
+                new Rect(92f, y, viewRect.width - 92f, 28f),
+                preset.name ?? string.Empty);
+            y += 34f;
+
+            Widgets.CheckboxLabeled(
+                new Rect(0f, y, viewRect.width, 28f),
+                "BRG.enabled".Translate(),
+                ref preset.active);
+            y += 34f;
+
+            Widgets.Label(
+                new Rect(0f, y, viewRect.width, 24f),
+                "BRG.presetMultipliers".Translate());
+            y += 26f;
+
+            foreach (int factor in new List<int>(preset.multipliers ?? new List<int>()))
+            {
+                bool enabled = preset.enabledMultipliers.Contains(factor);
+                Widgets.CheckboxLabeled(
+                    new Rect(0f, y, viewRect.width - 82f, 24f),
+                    factor + "x",
+                    ref enabled);
+
+                if (enabled)
+                {
+                    if (!preset.enabledMultipliers.Contains(factor))
+                        preset.enabledMultipliers.Add(factor);
+                }
+                else
+                {
+                    preset.enabledMultipliers.Remove(factor);
+                }
+
+                if (Widgets.ButtonText(
+                    new Rect(viewRect.width - 76f, y, 72f, 24f),
+                    "BRG.removeMultiplier".Translate()))
+                {
+                    Settings.RemoveMultiplier(preset, factor);
+                }
+
+                y += 28f;
+            }
+
+            Widgets.Label(
+                new Rect(0f, y, 110f, 26f),
+                "BRG.addMultiplier".Translate());
+            multiplierBuffer = Widgets.TextField(
+                new Rect(114f, y, 78f, 26f),
+                multiplierBuffer ?? "2");
+            if (Widgets.ButtonText(
+                new Rect(198f, y, 86f, 26f),
+                "BRG.add".Translate()))
+            {
+                if (int.TryParse(multiplierBuffer, out int factor) &&
+                    Settings.AddMultiplier(preset, factor))
+                {
+                    multiplierBuffer = "2";
+                }
+                else
+                {
+                    Messages.Message(
+                        "BRG.invalidMultiplier".Translate(),
+                        MessageTypeDefOf.RejectInput,
+                        false);
+                }
+            }
+
+            y += 34f;
+            Widgets.Label(
+                new Rect(0f, y, viewRect.width, 24f),
+                "BRG.targets".Translate());
+            y += 26f;
+
+            Widgets.CheckboxLabeled(
+                new Rect(0f, y, viewRect.width, 28f),
+                "BRG.allWorkbenches".Translate(),
+                ref preset.allWorkbenches);
+            TooltipHandler.TipRegion(
+                new Rect(0f, y, viewRect.width, 28f),
+                "BRG.allWorkbenchesInfo".Translate());
+            y += 30f;
+
+            string workbenchSummary = preset.allWorkbenches
+                ? "BRG.allWorkbenchesSummary".Translate().ToString()
+                : "BRG.selectedWorkbenchesSummary".Translate(
+                    preset.workbenchDefNames.Count).ToString();
+            string targetsSummary = workbenchSummary + "   |   " +
+                "BRG.selectedRecipesSummary".Translate(
+                    preset.recipeDefNames.Count).ToString();
+
+            Widgets.Label(
+                new Rect(0f, y, viewRect.width, 26f),
+                targetsSummary);
+            y += 30f;
+
+            float halfWidth = (viewRect.width - 8f) / 2f;
+            if (Widgets.ButtonText(
+                new Rect(0f, y, halfWidth, 36f),
+                "BRG.selectWorkbenches".Translate(preset.workbenchDefNames.Count)))
+            {
+                Find.WindowStack.Add(new DefSelectionWindow(preset, false, this));
+            }
+
+            if (Widgets.ButtonText(
+                new Rect(halfWidth + 8f, y, halfWidth, 36f),
+                "BRG.selectRecipes".Translate(preset.recipeDefNames.Count)))
+            {
+                Find.WindowStack.Add(new DefSelectionWindow(preset, true, this));
+            }
+
+            y += 42f;
+            Widgets.Label(
+                new Rect(0f, y, viewRect.width, 48f),
+                "BRG.targetRule".Translate());
+
+            Widgets.EndScrollView();
+
+            if (confirmDelete && pendingDeletePreset != null)
+            {
+                Widgets.Label(
+                    new Rect(footerRect.x, footerRect.y, footerRect.width, 18f),
+                    "BRG.confirmRemove".Translate(pendingDeletePreset.name));
+
+                float half = (footerRect.width - 8f) / 2f;
+                if (Widgets.ButtonText(
+                    new Rect(footerRect.x, footerRect.y + 18f, half, 30f),
+                    "BRG.delete".Translate()))
+                    RemovePreset();
+
+                if (Widgets.ButtonText(
+                    new Rect(footerRect.x + half + 8f, footerRect.y + 18f, half, 30f),
+                    "BRG.cancel".Translate()))
+                {
+                    confirmDelete = false;
+                    pendingDeletePreset = null;
+                }
+            }
+            else if (Widgets.ButtonText(
+                new Rect(footerRect.xMax - 150f, footerRect.y, 150f, 32f),
+                "BRG.save".Translate()))
+            {
+                SaveSettings();
+            }
+        }
+
+        private void AddPreset()
+        {
+            List<int> defaultFactors = new() { 5, 10, 25, 50 };
+            BulkRecipePreset preset = new BulkRecipePreset
+            {
+                name = "BRG.newPreset".Translate().ToString() + " " + (Settings.presets.Count + 1),
+                active = true,
+                multipliers = new List<int>(defaultFactors),
+                enabledMultipliers = new List<int>(defaultFactors),
+                allWorkbenches = false
+            };
+
+            Settings.presets.Insert(0, preset);
+            selectedPresetIndex = 0;
+            multiplierBuffer = "2";
+            confirmDelete = false;
+            pendingDeletePreset = null;
+            detailsScroll = Vector2.zero;
+        }
+
+        private void DuplicatePreset()
+        {
+            BulkRecipePreset copy = Settings.presets[selectedPresetIndex].Copy();
+            Settings.presets.Insert(0, copy);
+            selectedPresetIndex = 0;
+            multiplierBuffer = "2";
+            confirmDelete = false;
+            pendingDeletePreset = null;
+            detailsScroll = Vector2.zero;
+        }
+
+        private void RequestRemovePreset()
+        {
+            if (Settings.presets.Count <= 1)
+                return;
+
+            pendingDeletePreset = Settings.presets[selectedPresetIndex];
+            confirmDelete = true;
+        }
+
+        private void RemovePreset()
+        {
+            if (Settings.presets.Count <= 1)
+            {
+                confirmDelete = false;
+                pendingDeletePreset = null;
+                return;
+            }
+
+            int deleteIndex = Settings.presets.IndexOf(pendingDeletePreset);
+            if (deleteIndex < 0)
+            {
+                confirmDelete = false;
+                pendingDeletePreset = null;
+                return;
+            }
+
+            Settings.presets.RemoveAt(deleteIndex);
+            selectedPresetIndex = Mathf.Clamp(
+                selectedPresetIndex > deleteIndex
+                    ? selectedPresetIndex - 1
+                    : selectedPresetIndex,
+                0,
+                Settings.presets.Count - 1);
+
+            multiplierBuffer = "2";
+            confirmDelete = false;
+            pendingDeletePreset = null;
+            detailsScroll = Vector2.zero;
+        }
+
+        private void MovePreset(int direction)
+        {
+            int targetIndex = selectedPresetIndex + direction;
+            if (targetIndex < 0 || targetIndex >= Settings.presets.Count)
+                return;
+
+            BulkRecipePreset preset = Settings.presets[selectedPresetIndex];
+            Settings.presets.RemoveAt(selectedPresetIndex);
+            Settings.presets.Insert(targetIndex, preset);
+            selectedPresetIndex = targetIndex;
+        }
+
+        public void SaveSettings()
+        {
+            Settings.EnsureValid();
+            WriteSettings();
+            Messages.Message(
+                "BRG.restartRequired".Translate(),
+                MessageTypeDefOf.NeutralEvent);
         }
     }
 }

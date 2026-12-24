@@ -1,0 +1,71 @@
+# Bulk Recipe Generator (Lilly Edition)
+
+Diese Mod für RimWorld 1.7 erzeugt beim Spielstart Massenvarianten geeigneter Rezepte. Zutatenmengen, Produktmengen und Arbeitsaufwand werden mit dem ausgewählten Faktor multipliziert. Die Einstellungen sind in unabhängigen **Vorlagen** organisiert.
+
+## Funktionen
+
+- Mehrere Vorlagen erstellen, umbenennen, aktivieren, sortieren, duplizieren und löschen.
+- Multiplikatorlisten pro Vorlage festlegen und einzelne Multiplikatoren aktivieren. Zulässig sind Ganzzahlen von 2 bis 1.000.000.
+- Werkbänke und Rezepte je Vorlage getrennt auswählen oder alle Werkbänke einschließen.
+- Werkbänke und Rezepte nach Quell-Mod durchsuchen.
+- Rezepte nach der Thing-Category-Hierarchie ihrer Produkte filtern. Rezepte ohne Kategorie werden separat angezeigt.
+- Suchen, nach Auswahlstatus filtern sowie sichtbare Gruppen auswählen oder leeren.
+- Wenn mehrere Vorlagen denselben Faktor für dasselbe Quellrezept anfordern, werden die Zielwerkbänke zusammengeführt und kein doppeltes Rezept-Def erzeugt.
+
+## Regeln für Ziele
+
+Eine Vorlage muss aktiv sein und mindestens einen aktivierten Multiplikator enthalten.
+
+| Zieleinstellung | Geltungsbereich |
+|---|---|
+| Alle Werkbänke aktiv, kein Rezept ausgewählt | Alle geeigneten Rezepte auf allen Werkbänken |
+| Alle Werkbänke aktiv, Rezepte ausgewählt | Ausgewählte Rezepte auf allen passenden Werkbänken |
+| Alle Werkbänke aus, nur Werkbänke ausgewählt | Alle geeigneten Rezepte der ausgewählten Werkbänke |
+| Alle Werkbänke aus, nur Rezepte ausgewählt | Ausgewählte Rezepte auf allen passenden Werkbänken |
+| Werkbänke und Rezepte ausgewählt | Nur ausgewählte Rezepte, die an den ausgewählten Werkbänken verfügbar sind |
+| Alle Werkbänke aus, keine Ziele | Keine Rezepte werden erzeugt |
+
+Sind beide Zieltypen angegeben, werden sie mit UND verknüpft. Ein ausgewähltes Rezept muss an der ausgewählten Werkbank tatsächlich verfügbar sein. **Alle Werkbänke** ignoriert die individuelle Werkbankauswahl.
+
+Fordern mehrere Vorlagen denselben Faktor für dasselbe Quellrezept an, wird ein einzelnes Rezept-Def erzeugt und die Menge der zulässigen Werkbänke zusammengeführt.
+
+## Verwendung
+
+1. Harmony und Bulk Recipe Generator aktivieren.
+2. In den Mod-Optionen die Standardvorlage bearbeiten oder eine neue Vorlage erstellen.
+3. Die zu generierenden Multiplikatoren aktivieren. Bei Bedarf eine Ganzzahl von 2 bis 1.000.000 hinzufügen.
+4. Über **Werkbänke auswählen** und **Rezepte auswählen** Ziele festlegen. Suche, Mod-Filter, Kategorienfilter und Auswahlstatusfilter lassen sich kombinieren.
+5. Einstellungen speichern und das Spiel neu starten.
+6. Die erzeugten Varianten in der Bill-Liste der Werkbank verwenden. Bei aktiviertem Kontextmenü die ursprüngliche Rezeptzeile rechts anklicken, um deren Varianten auszuwählen.
+
+Rezept-Defs werden beim Spielstart erzeugt. Änderungen an Multiplikatoren, Zielen oder der Arbeitsmengenbegrenzung benötigen einen Neustart.
+
+## Globale Optionen
+
+- **Ausführliche Protokollierung**: zusätzliche Diagnosemeldungen ausgeben.
+- **Kontextmenü**: Varianten im Rechtsklickmenü des ursprünglichen Rezepts anzeigen. Andernfalls erscheinen sie direkt in der Rezeptliste der Werkbank.
+- **Massenrezepte für Qualitätsprodukte**: Rezepte mit Produkten aktivieren, die eine Qualitätskomponente besitzen.
+- **Gleiche Qualität für alle Gegenstände**: allen ausgegebenen Gegenständen dieselbe Qualität geben.
+- **Maximale Arbeitsmenge**: Varianten überspringen, wenn der Arbeitsaufwand des Quellrezepts oder der skalierte Aufwand den Grenzwert überschreitet.
+- **Bills mit generierten Rezepten entfernen**: entsprechende Bills von kolonisten-eigenen Werkbänken auf aktuell geladenen Karten entfernen. Vorher die Anzahl prüfen.
+
+## Migration und Spielstände
+
+Beim ersten Laden nach dem Update werden die alten globalen Multiplikatorlisten in eine Standardvorlage übertragen, die alle Werkbänke einschließt. Bills mit generierten Rezept-Defs können im Spielstand verbleiben; entferne sie vor der Deinstallation. Die Löschfunktion durchsucht kolonisten-eigene Werkbänke auf aktuell geladenen Karten.
+
+## Kompatibilität und Lizenz
+
+- Unterstützte Version: RimWorld 1.7
+- Erforderliche Abhängigkeit: Harmony
+- Package ID: **lilly.bulkrecipegenerator**
+- Rezepte werden anhand geladener Defs ermittelt. Die Kompatibilität mit jeder Mod-Kombination und jedem benutzerdefinierten Crafting-System ist nicht garantiert.
+
+Diese Lilly Edition ist eine separat paketierte Version auf Basis des Originals von Lowlofir und der Fortsetzung von Mlie. Sie ist nicht die ursprüngliche Workshop-Veröffentlichung und impliziert keine Befürwortung durch die ursprünglichen Autoren.
+
+Originalprojekt: https://ludeon.com/forums/index.php?topic=48838.0  
+Originalcode: https://github.com/Lowlofir/BulkRecipeGenerator  
+Fortsetzung von Mlie: https://github.com/emipa606/BulkRecipeGenerator  
+Workshop: https://steamcommunity.com/sharedfiles/filedetails/?id=2377889028  
+Lilly Edition: https://github.com/RimWorldLilly/BulkRecipeGenerator
+
+MIT-Lizenz. Bei einer Weiterverbreitung sind die Urheberrechts- und Lizenzhinweise aus [LICENSE.md](LICENSE.md) beizubehalten.
