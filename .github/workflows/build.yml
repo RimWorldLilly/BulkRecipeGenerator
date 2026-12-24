@@ -55,7 +55,7 @@ jobs:
 
           $aboutPath = "About/About.xml"
           $about = [System.IO.File]::ReadAllText($aboutPath)
-          $about = [regex]::Replace($about, '(<modVersion[^>]*>)[^<]*(</modVersion>)', "`$1$version`$2")
+          $about = [regex]::Replace($about, '(<modVersion[^>]*>)[^<]*(</modVersion>)', [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $match.Groups[1].Value + $version + $match.Groups[2].Value })
           [System.IO.File]::WriteAllText($aboutPath, $about, [System.Text.UTF8Encoding]::new($false))
 
           $changeLogPath = "CHANGELOG.txt"
