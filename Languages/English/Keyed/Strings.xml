@@ -77,4 +77,6 @@
   <BRG.noWorkbenchesSelected>No workbenches are selected. This scope will generate no variants.</BRG.noWorkbenchesSelected>
   <BRG.presetRecipeAll>All eligible recipes</BRG.presetRecipeAll>
   <BRG.presetRecipeSelected>{0} recipes selected</BRG.presetRecipeSelected>
+  <BRG.selectVisible>Select visible ({0})</BRG.selectVisible>
+  <BRG.clearVisible>Clear visible ({0})</BRG.clearVisible>
 </LanguageData>

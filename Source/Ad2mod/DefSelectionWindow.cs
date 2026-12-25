@@ -282,6 +282,35 @@ namespace Ad2mod
             }
 
             List<(ModGroup group, List<Def> defs)> visible = BuildVisibleGroups();
+            int visibleDefCount = visible.Sum(item => item.defs.Count);
+            const float visibleActionGap = 6f;
+            float visibleActionWidth = (contentWidth - visibleActionGap) / 2f;
+
+            if (Widgets.ButtonText(
+                new Rect(contentX, 102f, visibleActionWidth, 28f),
+                "BRG.selectVisible".Translate(visibleDefCount)))
+            {
+                foreach (var item in visible)
+                {
+                    foreach (Def def in item.defs)
+                        selected.Add(DefIdentity.GetKey(def));
+                }
+                listScrollPosition = Vector2.zero;
+            }
+
+            if (Widgets.ButtonText(
+                new Rect(contentX + visibleActionWidth + visibleActionGap, 102f,
+                    visibleActionWidth, 28f),
+                "BRG.clearVisible".Translate(visibleDefCount)))
+            {
+                foreach (var item in visible)
+                {
+                    foreach (Def def in item.defs)
+                        selected.Remove(DefIdentity.GetKey(def));
+                }
+                listScrollPosition = Vector2.zero;
+            }
+
             float contentHeight = 0f;
             foreach (var item in visible)
                 contentHeight += 30f + (collapsed.Contains(item.group.key)
@@ -290,7 +319,7 @@ namespace Ad2mod
             if (visible.Count == 0)
                 contentHeight = 34f;
 
-            Rect outRect = new Rect(contentX, 104f, contentWidth, inRect.height - 148f);
+            Rect outRect = new Rect(contentX, 136f, contentWidth, inRect.height - 180f);
             Rect viewRect = new Rect(
                 0f,
                 0f,

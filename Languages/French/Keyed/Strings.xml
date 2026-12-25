@@ -84,4 +84,6 @@
   <BRG.noWorkbenchesSelected>Aucun atelier n'est sélectionné. Cette portée ne générera aucune variante.</BRG.noWorkbenchesSelected>
   <BRG.presetRecipeAll>Toutes les recettes compatibles</BRG.presetRecipeAll>
   <BRG.presetRecipeSelected>{0} recettes sélectionnées</BRG.presetRecipeSelected>
+  <BRG.selectVisible>Tout sélectionner à l’écran ({0})</BRG.selectVisible>
+  <BRG.clearVisible>Désélectionner à l’écran ({0})</BRG.clearVisible>
 </LanguageData>

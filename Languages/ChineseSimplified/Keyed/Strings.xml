@@ -84,4 +84,6 @@
   <BRG.noWorkbenchesSelected>尚未选择工作台。此范围不会生成任何变体。</BRG.noWorkbenchesSelected>
   <BRG.presetRecipeAll>所有符合条件的配方</BRG.presetRecipeAll>
   <BRG.presetRecipeSelected>已选择 {0} 个配方</BRG.presetRecipeSelected>
+  <BRG.selectVisible>全选当前可见项（{0}）</BRG.selectVisible>
+  <BRG.clearVisible>取消选择当前可见项（{0}）</BRG.clearVisible>
 </LanguageData>

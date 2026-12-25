@@ -84,4 +84,6 @@
   <BRG.noWorkbenchesSelected>Keine Werkbänke ausgewählt. Dieser Umfang erzeugt keine Varianten.</BRG.noWorkbenchesSelected>
   <BRG.presetRecipeAll>Alle geeigneten Rezepte</BRG.presetRecipeAll>
   <BRG.presetRecipeSelected>{0} Rezepte ausgewählt</BRG.presetRecipeSelected>
+  <BRG.selectVisible>Sichtbare auswählen ({0})</BRG.selectVisible>
+  <BRG.clearVisible>Sichtbare abwählen ({0})</BRG.clearVisible>
 </LanguageData>

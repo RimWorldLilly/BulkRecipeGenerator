@@ -75,4 +75,6 @@
   <BRG.noWorkbenchesSelected>선택된 제작대가 없습니다. 이 상태에서는 레시피를 생성하지 않습니다.</BRG.noWorkbenchesSelected>
   <BRG.presetRecipeAll>모든 적격 레시피</BRG.presetRecipeAll>
   <BRG.presetRecipeSelected>레시피 {0}개 선택</BRG.presetRecipeSelected>
+  <BRG.selectVisible>보이는 항목 전체 선택 ({0})</BRG.selectVisible>
+  <BRG.clearVisible>보이는 항목 선택 해제 ({0})</BRG.clearVisible>
 </LanguageData>
