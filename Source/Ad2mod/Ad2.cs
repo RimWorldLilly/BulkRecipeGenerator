@@ -171,7 +171,13 @@ namespace Ad2mod
         {
             List<ThingDef> recipesUsers = new List<ThingDef>();
 
-            foreach (RecipeDef recipe in DefDatabase<RecipeDef>.AllDefsListForReading)
+            // DefDatabase.Add below mutates AllDefsListForReading. Iterate a snapshot
+            // so the enumerator stays valid and generated recipes are not reprocessed
+            // as source recipes during this initialization pass.
+            List<RecipeDef> sourceRecipes =
+                DefDatabase<RecipeDef>.AllDefsListForReading.ToList();
+
+            foreach (RecipeDef recipe in sourceRecipes)
             {
                 if (recipe.products.Count != 1 || recipe.ingredients.Count == 0)
                     continue;

@@ -1,4 +1,7 @@
-v1.11.98
+v1.11.99
+- [수정/호환성] `Ad2.genRecipes()`가 `DefDatabase<RecipeDef>.AllDefsListForReading`을 직접 순회하며 같은 컬렉션에 생성 RecipeDef를 추가하던 오류 수정. 원본 목록 스냅샷을 순회해 `Collection was modified` 예외 방지
+- [호환성] BillStack.AddBill 과정에서 Bill Presets가 작업대 AllRecipes를 처음 조회해도 BulkRecipeGenerator의 지연 정적 초기화가 안전하게 완료되도록 수정
+
 - [개선] Mod Options 프리셋 화면을 레시피 지정 중심으로 재배치하고 프리셋 목록에 활성 상태와 대상 요약 표시
 - [추가] 프리셋별 전체 적격 레시피 / 지정 레시피 전용 범위 선택 및 선택 레시피 미리보기
 - [개선] 새 프리셋은 지정 레시피 전용과 모든 호환 제작대를 기본값으로 사용

@@ -86,6 +86,7 @@
 ## 6. 성능 및 안정성 주의
 
 - 프리셋·Def 대상 목록을 매 틱 또는 UI 프레임마다 재생성하지 않는다.
+- `Ad2.genRecipes()`는 생성 Def를 `DefDatabase<RecipeDef>`에 추가하므로 반드시 원본 `AllDefsListForReading`을 `ToList()`로 복사한 스냅샷을 순회한다. 원본 DB 목록을 `foreach`로 직접 열거하면서 같은 DB에 추가하면 `Collection was modified` 예외가 발생한다. `Ad2` 정적 초기화는 `ThingDef.AllRecipes` 패치를 통한 최초 조회 시점까지 지연될 수 있으므로 초기 로드만으로 이 경로가 검증됐다고 판단하지 않는다.
 - 설정 전체 정규화는 로드·저장 시점에 수행하고 Def 생성 경로는 검증된 설정을 읽기 전용으로 사용한다.
 - 대량 Def 선택 UI에서 필터는 선택 집합을 변경하지 않는다. 그룹 일괄 선택/해제만 현재 필터 결과를 대상으로 한다.
 - Def 식별에 defName 단독 키를 새로 도입하지 않는다. 모드 간 동명 Def 충돌을 방지하도록 packageId::defName을 유지한다.
