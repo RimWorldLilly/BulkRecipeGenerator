@@ -1,4 +1,7 @@
-v1.11.100
+v1.11.101
+- [수정] 제작대 선택창에서 AllRecipes 보유 여부만 확인하던 조건을 ThingDef.IsWorkTable 기반으로 변경
+- [수정] RecipeDef.AllRecipeUsers에서도 실제 Building_WorkTable 계열만 생성 대상으로 사용
+- [호환성] 이전 버전에서 저장된 비제작대 선택 키는 제작대 선택창을 열 때 정리
 - [수정/호환성] `Ad2.genRecipes()`가 `DefDatabase<RecipeDef>.AllDefsListForReading`을 직접 순회하며 같은 컬렉션에 생성 RecipeDef를 추가하던 오류 수정. 원본 목록 스냅샷을 순회해 `Collection was modified` 예외 방지
 - [호환성] BillStack.AddBill 과정에서 Bill Presets가 작업대 AllRecipes를 처음 조회해도 BulkRecipeGenerator의 지연 정적 초기화가 안전하게 완료되도록 수정
 

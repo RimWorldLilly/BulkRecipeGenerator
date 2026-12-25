@@ -62,7 +62,18 @@ namespace Ad2mod
             categories = recipes ? BuildCategories() : new List<CategoryEntry>();
 
             // Expand old defName-only entries without collapsing same-named Defs from different mods.
-            DefIdentity.MigrateLegacyKeys(selected, groups.SelectMany(group => group.defs));
+            IEnumerable<Def> availableDefs = groups.SelectMany(group => group.defs);
+            DefIdentity.MigrateLegacyKeys(selected, availableDefs);
+
+            // Older versions could save non-workbench ThingDefs because they only checked AllRecipes.
+            // Drop those stale keys so they do not remain selected invisibly.
+            if (!recipes)
+            {
+                HashSet<string> validWorkbenchKeys = new HashSet<string>(
+                    availableDefs.Select(def => DefIdentity.GetKey(def)),
+                    StringComparer.Ordinal);
+                selected.IntersectWith(validWorkbenchKeys);
+            }
 
             doCloseX = true;
             closeOnClickedOutside = false;
@@ -77,7 +88,9 @@ namespace Ad2mod
                     .Where(recipe => !Ad2.IsNewRecipe(recipe))
                     .Cast<Def>()
                 : DefDatabase<ThingDef>.AllDefsListForReading
-                    .Where(def => def.AllRecipes != null && def.AllRecipes.Count > 0)
+                    .Where(def => def.IsWorkTable &&
+                        def.AllRecipes != null &&
+                        def.AllRecipes.Count > 0)
                     .Cast<Def>();
 
             return defs

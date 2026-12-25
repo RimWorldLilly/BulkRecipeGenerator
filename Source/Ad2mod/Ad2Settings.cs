@@ -161,7 +161,7 @@ namespace Ad2mod
                 return result;
 
             List<ThingDef> allUsers = recipe.AllRecipeUsers?
-                .Where(user => user != null)
+                .Where(user => user != null && user.IsWorkTable)
                 .Distinct()
                 .ToList() ?? new List<ThingDef>();
 
