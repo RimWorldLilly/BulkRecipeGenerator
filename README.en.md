@@ -18,14 +18,14 @@ A preset must be active and have at least one enabled multiplier.
 
 Each preset has an explicit recipe scope. A new preset starts in **selected recipes only** mode and generates nothing until at least one recipe is selected. Enable **Use all eligible recipes** to include every eligible recipe regardless of the selection list. Existing presets infer their previous recipe scope from whether their saved recipe selection list was empty.
 
-| Target configuration | Scope |
-|---|---|
-| All workbenches on, no recipe selection | All eligible recipes on all workbenches |
-| All workbenches on, recipes selected | Selected recipes on every workbench that can use them |
-| All workbenches off, workbenches selected only | Every eligible recipe available on the selected workbenches |
-| All workbenches off, recipes selected only | Selected recipes on every workbench that can use them |
-| Both workbenches and recipes selected | Only selected recipes available on the selected workbenches |
-| All workbenches off, no targets selected | No generated recipes |
+| Recipe scope | Workbench scope | Generated targets |
+|---|---|---|
+| All eligible recipes | All compatible workbenches | Every eligible recipe on every workbench that can use it |
+| Selected recipes only | All compatible workbenches | Selected recipes on every compatible workbench |
+| All eligible recipes | Selected workbenches only | Every eligible recipe available on selected workbenches |
+| Selected recipes only | Selected workbenches only | Intersection of selected recipes and selected workbenches |
+| Selected recipes only, none selected | Any workbench scope | No generated variants |
+| Selected workbenches only, none selected | Any recipe scope | No generated variants |
 
 When both target types are specified, they are combined with AND semantics. Selecting a recipe and a workbench creates a variant only when that recipe is usable at that workbench. Enabling **All workbenches** ignores the individual workbench selection.
 

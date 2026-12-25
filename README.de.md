@@ -18,14 +18,14 @@ Eine Vorlage muss aktiv sein und mindestens einen aktivierten Multiplikator enth
 
 Der Rezeptumfang wird für jede Vorlage ausdrücklich festgelegt. Eine neue Vorlage verwendet standardmäßig **nur ausgewählte Rezepte** und erzeugt nichts, bis mindestens ein Rezept ausgewählt wurde. Aktiviere **Alle geeigneten Rezepte verwenden**, um alle geeigneten Rezepte einzubeziehen. Bei bestehenden Vorlagen wird der bisherige Rezeptumfang anhand der gespeicherten Rezeptliste wiederhergestellt.
 
-| Zieleinstellung | Geltungsbereich |
-|---|---|
-| Alle Werkbänke aktiv, kein Rezept ausgewählt | Alle geeigneten Rezepte auf allen Werkbänken |
-| Alle Werkbänke aktiv, Rezepte ausgewählt | Ausgewählte Rezepte auf allen passenden Werkbänken |
-| Alle Werkbänke aus, nur Werkbänke ausgewählt | Alle geeigneten Rezepte der ausgewählten Werkbänke |
-| Alle Werkbänke aus, nur Rezepte ausgewählt | Ausgewählte Rezepte auf allen passenden Werkbänken |
-| Werkbänke und Rezepte ausgewählt | Nur ausgewählte Rezepte, die an den ausgewählten Werkbänken verfügbar sind |
-| Alle Werkbänke aus, keine Ziele | Keine Rezepte werden erzeugt |
+| Rezeptumfang | Werkbankumfang | Erzeugte Ziele |
+|---|---|---|
+| Alle geeigneten Rezepte | Alle kompatiblen Werkbänke | Alle geeigneten Rezepte auf jeder Werkbank, die sie verwenden kann |
+| Nur ausgewählte Rezepte | Alle kompatiblen Werkbänke | Ausgewählte Rezepte auf allen kompatiblen Werkbänken |
+| Alle geeigneten Rezepte | Nur ausgewählte Werkbänke | Alle geeigneten Rezepte, die an den ausgewählten Werkbänken verfügbar sind |
+| Nur ausgewählte Rezepte | Nur ausgewählte Werkbänke | Schnittmenge aus ausgewählten Rezepten und ausgewählten Werkbänken |
+| Nur ausgewählte Rezepte, keine Auswahl | Jeder Werkbankumfang | Keine Varianten werden erzeugt |
+| Nur ausgewählte Werkbänke, keine Auswahl | Jeder Rezeptumfang | Keine Varianten werden erzeugt |
 
 Sind beide Zieltypen angegeben, werden sie mit UND verknüpft. Ein ausgewähltes Rezept muss an der ausgewählten Werkbank tatsächlich verfügbar sein. **Alle Werkbänke** ignoriert die individuelle Werkbankauswahl.
 

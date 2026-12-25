@@ -18,14 +18,14 @@ Le préréglage doit être activé et comporter au moins un multiplicateur activ
 
 La portée des recettes est définie explicitement pour chaque préréglage. Un nouveau préréglage utilise par défaut **les recettes sélectionnées uniquement** et ne génère rien tant qu'au moins une recette n'est pas choisie. Activez **Utiliser toutes les recettes compatibles** pour inclure toutes les recettes compatibles. Les anciens préréglages retrouvent leur portée précédente à partir de leur ancienne liste de recettes.
 
-| Configuration | Portée |
-|---|---|
-| Tous les ateliers activés, aucune recette choisie | Toutes les recettes compatibles sur tous les ateliers |
-| Tous les ateliers activés, recettes choisies | Les recettes choisies sur tous les ateliers compatibles |
-| Tous les ateliers désactivés, ateliers seuls | Toutes les recettes compatibles sur les ateliers choisis |
-| Tous les ateliers désactivés, recettes seules | Les recettes choisies sur tous les ateliers compatibles |
-| Ateliers et recettes choisis | Les recettes choisies utilisables sur les ateliers choisis uniquement |
-| Tous les ateliers désactivés, aucune cible | Aucune recette générée |
+| Portée des recettes | Portée des ateliers | Cibles générées |
+|---|---|---|
+| Toutes les recettes compatibles | Tous les ateliers compatibles | Toutes les recettes compatibles sur les ateliers qui peuvent les utiliser |
+| Recettes sélectionnées uniquement | Tous les ateliers compatibles | Les recettes choisies sur tous les ateliers compatibles |
+| Toutes les recettes compatibles | Ateliers sélectionnés uniquement | Toutes les recettes compatibles disponibles sur les ateliers choisis |
+| Recettes sélectionnées uniquement | Ateliers sélectionnés uniquement | Intersection des recettes choisies et des ateliers capables de les utiliser |
+| Recettes sélectionnées, aucune choisie | Toute portée d'atelier | Aucune variante générée |
+| Ateliers sélectionnés, aucun choisi | Toute portée de recette | Aucune variante générée |
 
 Lorsque les deux types de cible sont définis, ils sont combinés avec une logique ET. Une recette et un atelier choisis doivent correspondre à une combinaison réellement utilisable. L'option **Tous les ateliers** ignore la sélection individuelle des ateliers.
 
