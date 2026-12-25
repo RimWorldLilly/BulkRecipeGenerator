@@ -1,3 +1,5 @@
+1.10.93 - Added original/continued MIT attribution and LICENSE.md link to About.
+
 # Changelog for BulkRecipeGenerator
 
 1.9.0 - Replaced fixed recipe multipliers with user-defined multipliers. Add, remove, and enable individual integer multipliers in mod settings. Added a local Release Build.bat script. Updated mod description.

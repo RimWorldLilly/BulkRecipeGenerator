@@ -33,6 +33,22 @@ Français: https://github.com/RimWorldLilly/BulkRecipeGenerator/blob/main/README
 Deutsch: https://github.com/RimWorldLilly/BulkRecipeGenerator/blob/main/README.de.md
 简体中文: https://github.com/RimWorldLilly/BulkRecipeGenerator/blob/main/README.zh-CN.md
 
-Source code: https://github.com/RimWorldLilly/BulkRecipeGenerator</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.10.92</modVersion>
+Source code: https://github.com/RimWorldLilly/BulkRecipeGenerator
+
+[원작 및 라이선스]
+원작: Bulk Recipe Generator by Lowlofir
+원작 저작권: Copyright (c) 2019 Andrey Svizhenko (original work by Lowlofir)
+후속 작업 저작권: Copyright (c) 2020 Mlie
+라이선스: 원작 및 후속 코드 MIT License
+Lilly Edition: 위 MIT 조건으로 배포되며 LICENSE.md의 모든 저작권·라이선스 고지를 보존합니다.
+라이선스 전문 및 고지: https://github.com/RimWorldLilly/BulkRecipeGenerator/blob/main/LICENSE.md
+
+[Original Work &amp; License]
+Original work: Bulk Recipe Generator by Lowlofir
+Original copyright: Copyright (c) 2019 Andrey Svizhenko (original work by Lowlofir)
+Continued work copyright: Copyright (c) 2020 Mlie
+License: MIT License for the original and continued code
+Lilly Edition: Distributed under the applicable MIT terms above; all copyright and license notices in LICENSE.md are retained.
+Full license text and notices: https://github.com/RimWorldLilly/BulkRecipeGenerator/blob/main/LICENSE.md</description>
+  <modVersion IgnoreIfNoMatchingField="True">1.10.93</modVersion>
 </ModMetaData>
