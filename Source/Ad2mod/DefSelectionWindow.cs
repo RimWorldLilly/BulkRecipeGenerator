@@ -543,11 +543,17 @@ namespace Ad2mod
         private void DrawModButton(Rect rect, string key, string label,
             int selectedCount, int totalCount)
         {
-            if (selectedModKey == key)
+            bool isActive = selectedModKey == key;
+            string marker = isActive ? "▶ " : "   ";
+            string text = marker + label + " (" + selectedCount + "/" + totalCount + ")";
+
+            // Draw the selected highlight after ButtonText so the button background
+            // cannot cover the active-filter state. The marker remains visible too.
+            bool clicked = Widgets.ButtonText(rect, text);
+            if (isActive)
                 Widgets.DrawHighlightSelected(rect);
 
-            string text = label + " (" + selectedCount + "/" + totalCount + ")";
-            if (Widgets.ButtonText(rect, text) && selectedModKey != key)
+            if (clicked && !isActive)
             {
                 selectedModKey = key;
                 listScrollPosition = Vector2.zero;
@@ -557,11 +563,16 @@ namespace Ad2mod
         private void DrawCategoryButton(Rect rect, string key, string label,
             int selectedCount, int totalCount)
         {
-            if (selectedCategoryKey == key)
+            bool isActive = selectedCategoryKey == key;
+            string marker = isActive ? "▶ " : "   ";
+            string text = marker + label + " (" + selectedCount + "/" + totalCount + ")";
+
+            // Match the mod filter: show the active category after the button is drawn.
+            bool clicked = Widgets.ButtonText(rect, text);
+            if (isActive)
                 Widgets.DrawHighlightSelected(rect);
 
-            string text = label + " (" + selectedCount + "/" + totalCount + ")";
-            if (Widgets.ButtonText(rect, text) && selectedCategoryKey != key)
+            if (clicked && !isActive)
             {
                 selectedCategoryKey = key;
                 listScrollPosition = Vector2.zero;
