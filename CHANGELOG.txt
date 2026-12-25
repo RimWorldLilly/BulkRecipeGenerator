@@ -1,4 +1,4 @@
-v1.11.101
+v1.11.102
 - [수정] 제작대 선택창에서 AllRecipes 보유 여부만 확인하던 조건을 ThingDef.IsWorkTable 기반으로 변경
 - [수정] RecipeDef.AllRecipeUsers에서도 실제 Building_WorkTable 계열만 생성 대상으로 사용
 - [호환성] 이전 버전에서 저장된 비제작대 선택 키는 제작대 선택창을 열 때 정리
