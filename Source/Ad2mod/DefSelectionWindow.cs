@@ -65,15 +65,12 @@ namespace Ad2mod
             IEnumerable<Def> availableDefs = groups.SelectMany(group => group.defs);
             DefIdentity.MigrateLegacyKeys(selected, availableDefs);
 
-            // Older versions could save non-workbench ThingDefs because they only checked AllRecipes.
-            // Drop those stale keys so they do not remain selected invisibly.
-            if (!recipes)
-            {
-                HashSet<string> validWorkbenchKeys = new HashSet<string>(
-                    availableDefs.Select(def => DefIdentity.GetKey(def)),
-                    StringComparer.Ordinal);
-                selected.IntersectWith(validWorkbenchKeys);
-            }
+            // Remove saved keys that no longer belong to the supported selector candidates.
+            // This covers legacy non-workbench entries and recipes that cannot produce bulk variants.
+            HashSet<string> validDefKeys = new HashSet<string>(
+                availableDefs.Select(def => DefIdentity.GetKey(def)),
+                StringComparer.Ordinal);
+            selected.IntersectWith(validDefKeys);
 
             doCloseX = true;
             closeOnClickedOutside = false;
@@ -85,7 +82,7 @@ namespace Ad2mod
         {
             IEnumerable<Def> defs = recipes
                 ? DefDatabase<RecipeDef>.AllDefsListForReading
-                    .Where(recipe => !Ad2.IsNewRecipe(recipe))
+                    .Where(Ad2.IsEligibleSourceRecipe)
                     .Cast<Def>()
                 : DefDatabase<ThingDef>.AllDefsListForReading
                     .Where(def => def.IsWorkTable &&
@@ -122,7 +119,7 @@ namespace Ad2mod
 
             foreach (RecipeDef recipe in DefDatabase<RecipeDef>.AllDefsListForReading)
             {
-                if (Ad2.IsNewRecipe(recipe))
+                if (!Ad2.IsEligibleSourceRecipe(recipe))
                     continue;
 
                 HashSet<string> recipeCategoryKeys = new();
@@ -510,8 +507,7 @@ namespace Ad2mod
                 Math.Max(outRect.height, contentHeight));
 
             Widgets.BeginScrollView(outRect, ref categoryScrollPosition, viewRect);
-            int totalRecipes = DefDatabase<RecipeDef>.AllDefsListForReading
-                .Count(recipe => !Ad2.IsNewRecipe(recipe));
+            int totalRecipes = groups.Sum(group => group.defs.Count);
             float y = 0f;
 
             DrawCategoryButton(

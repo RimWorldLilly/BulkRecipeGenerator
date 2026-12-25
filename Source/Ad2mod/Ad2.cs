@@ -75,6 +75,26 @@ namespace Ad2mod
 
         public static bool IsSrcRecipe(RecipeDef recipe) => dictOn.ContainsKey(recipe);
         public static bool IsNewRecipe(RecipeDef recipe) => dictNo.ContainsKey(recipe);
+
+        // Keep the selector and generation pipeline on the same eligibility rules.
+        public static bool IsEligibleSourceRecipe(RecipeDef recipe)
+        {
+            if (recipe == null || IsNewRecipe(recipe) ||
+                recipe.ingredients == null || recipe.ingredients.Count == 0 ||
+                recipe.products == null || recipe.products.Count != 1 ||
+                recipe.products[0]?.thingDef == null)
+                return false;
+
+            if (!Ad2Mod.Settings.MakeBulkForQuality &&
+                recipe.products[0].thingDef.HasComp(typeof(CompQuality)))
+                return false;
+
+            if (Ad2Mod.Settings.UseMaxTimeCutoff &&
+                recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60)
+                return false;
+
+            return recipe.AllRecipeUsers?.Any(user => user != null && user.IsWorkTable) == true;
+        }
         public static RecipeDef GetSrcRecipe(RecipeDef recipe) => dictNo.TryGetValue(recipe, out RecipeDef source) ? source : null;
         public static List<RecipeDef> GetNewRecipesList(RecipeDef recipe) => dictOn.TryGetValue(recipe, out List<RecipeDef> generated) ? generated : null;
         public static RecipeDef GetRecipeByLabel(string label) => dictLr.TryGetValue(label, out RecipeDef recipe) ? recipe : null;
@@ -179,13 +199,7 @@ namespace Ad2mod
 
             foreach (RecipeDef recipe in sourceRecipes)
             {
-                if (recipe.products.Count != 1 || recipe.ingredients.Count == 0)
-                    continue;
-                if (!Ad2Mod.Settings.MakeBulkForQuality &&
-                    recipe.products[0].thingDef.HasComp(typeof(CompQuality)))
-                    continue;
-                if (Ad2Mod.Settings.UseMaxTimeCutoff &&
-                    recipe.WorkAmountTotal(null) > Ad2Mod.Settings.MaxTimeCutoff * 60)
+                if (!IsEligibleSourceRecipe(recipe))
                     continue;
 
                 Dictionary<int, HashSet<ThingDef>> factorTargets =
