@@ -32,7 +32,7 @@
   <BRG.presetMultipliers>此预设生成的倍率</BRG.presetMultipliers>
   <BRG.targets>应用目标</BRG.targets>
   <BRG.allWorkbenches>应用于所有工作台</BRG.allWorkbenches>
-  <BRG.allWorkbenchesInfo>启用后将忽略单独选择的工作台。</BRG.allWorkbenchesInfo>
+  <BRG.allWorkbenchesInfo>启用后，预设会应用于所有能够使用该配方的工作台。关闭后仅使用已选择的工作台；未选择任何工作台时不会生成变体。</BRG.allWorkbenchesInfo>
   <BRG.allWorkbenchesSummary>所有工作台</BRG.allWorkbenchesSummary>
   <BRG.selectedWorkbenchesSummary>已选择 {0} 个工作台</BRG.selectedWorkbenchesSummary>
   <BRG.selectedRecipesSummary>已选择 {0} 个配方</BRG.selectedRecipesSummary>
@@ -73,4 +73,15 @@
   <BRG.add>添加</BRG.add>
   <BRG.invalidMultiplier>请输入 2 至 1,000,000 之间且不重复的整数。</BRG.invalidMultiplier>
   <BRG.copySuffix>副本</BRG.copySuffix>
+  <BRG.recipeTargets>配方范围</BRG.recipeTargets>
+  <BRG.allRecipes>使用所有符合条件的配方</BRG.allRecipes>
+  <BRG.allRecipesInfo>启用后包含所有符合条件的配方。关闭后仅使用下方选择的配方；未选择任何配方时不会生成变体。</BRG.allRecipesInfo>
+  <BRG.allRecipesSummary>包含所有符合条件的配方。</BRG.allRecipesSummary>
+  <BRG.noRecipesSelected>尚未选择配方。请打开配方选择器并至少选择一个配方。</BRG.noRecipesSelected>
+  <BRG.noLoadedRecipes>已保存的 {0} 个配方选择均不在当前加载的模组中。</BRG.noLoadedRecipes>
+  <BRG.previewMoreRecipes>以及另外 {0} 个配方</BRG.previewMoreRecipes>
+  <BRG.workbenchTargets>工作台范围</BRG.workbenchTargets>
+  <BRG.noWorkbenchesSelected>尚未选择工作台。此范围不会生成任何变体。</BRG.noWorkbenchesSelected>
+  <BRG.presetRecipeAll>所有符合条件的配方</BRG.presetRecipeAll>
+  <BRG.presetRecipeSelected>已选择 {0} 个配方</BRG.presetRecipeSelected>
 </LanguageData>

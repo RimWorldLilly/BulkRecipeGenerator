@@ -16,6 +16,8 @@ A RimWorld 1.7 mod that generates bulk variants of eligible recipes at game star
 
 A preset must be active and have at least one enabled multiplier.
 
+Each preset has an explicit recipe scope. A new preset starts in **selected recipes only** mode and generates nothing until at least one recipe is selected. Enable **Use all eligible recipes** to include every eligible recipe regardless of the selection list. Existing presets infer their previous recipe scope from whether their saved recipe selection list was empty.
+
 | Target configuration | Scope |
 |---|---|
 | All workbenches on, no recipe selection | All eligible recipes on all workbenches |

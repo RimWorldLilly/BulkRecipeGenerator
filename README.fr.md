@@ -16,6 +16,8 @@ Ce mod pour RimWorld 1.7 génère au démarrage des variantes de recettes en gra
 
 Le préréglage doit être activé et comporter au moins un multiplicateur activé.
 
+La portée des recettes est définie explicitement pour chaque préréglage. Un nouveau préréglage utilise par défaut **les recettes sélectionnées uniquement** et ne génère rien tant qu'au moins une recette n'est pas choisie. Activez **Utiliser toutes les recettes compatibles** pour inclure toutes les recettes compatibles. Les anciens préréglages retrouvent leur portée précédente à partir de leur ancienne liste de recettes.
+
 | Configuration | Portée |
 |---|---|
 | Tous les ateliers activés, aucune recette choisie | Toutes les recettes compatibles sur tous les ateliers |

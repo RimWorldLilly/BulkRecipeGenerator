@@ -32,7 +32,7 @@
   <BRG.presetMultipliers>Von dieser Vorlage erzeugte Multiplikatoren</BRG.presetMultipliers>
   <BRG.targets>Ziele</BRG.targets>
   <BRG.allWorkbenches>Auf allen Werkbänken anwenden</BRG.allWorkbenches>
-  <BRG.allWorkbenchesInfo>Wenn aktiviert, wird die individuelle Werkbankauswahl ignoriert.</BRG.allWorkbenchesInfo>
+  <BRG.allWorkbenchesInfo>Aktiviert verwendet die Vorlage alle Werkbänke, die das Rezept nutzen können. Deaktiviert werden nur ausgewählte Werkbänke verwendet; eine leere Auswahl erzeugt keine Varianten.</BRG.allWorkbenchesInfo>
   <BRG.allWorkbenchesSummary>Alle Werkbänke</BRG.allWorkbenchesSummary>
   <BRG.selectedWorkbenchesSummary>{0} ausgewählte Werkbänke</BRG.selectedWorkbenchesSummary>
   <BRG.selectedRecipesSummary>{0} ausgewählte Rezepte</BRG.selectedRecipesSummary>
@@ -73,4 +73,15 @@
   <BRG.add>Hinzufügen</BRG.add>
   <BRG.invalidMultiplier>Gib eine eindeutige Ganzzahl zwischen 2 und 1.000.000 ein.</BRG.invalidMultiplier>
   <BRG.copySuffix>Kopie</BRG.copySuffix>
+  <BRG.recipeTargets>Rezeptumfang</BRG.recipeTargets>
+  <BRG.allRecipes>Alle geeigneten Rezepte verwenden</BRG.allRecipes>
+  <BRG.allRecipesInfo>Aktiviert werden alle geeigneten Rezepte einbezogen. Deaktiviert werden nur die unten ausgewählten Rezepte verwendet; eine leere Auswahl erzeugt keine Varianten.</BRG.allRecipesInfo>
+  <BRG.allRecipesSummary>Alle geeigneten Rezepte sind eingeschlossen.</BRG.allRecipesSummary>
+  <BRG.noRecipesSelected>Keine Rezepte ausgewählt. Öffne die Rezeptauswahl und wähle mindestens ein Rezept.</BRG.noRecipesSelected>
+  <BRG.noLoadedRecipes>Keines der {0} gespeicherten Rezepte ist in den aktuell geladenen Mods verfügbar.</BRG.noLoadedRecipes>
+  <BRG.previewMoreRecipes>und {0} weitere Rezepte</BRG.previewMoreRecipes>
+  <BRG.workbenchTargets>Werkbankumfang</BRG.workbenchTargets>
+  <BRG.noWorkbenchesSelected>Keine Werkbänke ausgewählt. Dieser Umfang erzeugt keine Varianten.</BRG.noWorkbenchesSelected>
+  <BRG.presetRecipeAll>Alle geeigneten Rezepte</BRG.presetRecipeAll>
+  <BRG.presetRecipeSelected>{0} Rezepte ausgewählt</BRG.presetRecipeSelected>
 </LanguageData>

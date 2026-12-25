@@ -16,6 +16,8 @@ Diese Mod für RimWorld 1.7 erzeugt beim Spielstart Massenvarianten geeigneter R
 
 Eine Vorlage muss aktiv sein und mindestens einen aktivierten Multiplikator enthalten.
 
+Der Rezeptumfang wird für jede Vorlage ausdrücklich festgelegt. Eine neue Vorlage verwendet standardmäßig **nur ausgewählte Rezepte** und erzeugt nichts, bis mindestens ein Rezept ausgewählt wurde. Aktiviere **Alle geeigneten Rezepte verwenden**, um alle geeigneten Rezepte einzubeziehen. Bei bestehenden Vorlagen wird der bisherige Rezeptumfang anhand der gespeicherten Rezeptliste wiederhergestellt.
+
 | Zieleinstellung | Geltungsbereich |
 |---|---|
 | Alle Werkbänke aktiv, kein Rezept ausgewählt | Alle geeigneten Rezepte auf allen Werkbänken |

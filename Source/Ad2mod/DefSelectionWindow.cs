@@ -379,6 +379,8 @@ namespace Ad2mod
                 target.Clear();
                 target.AddRange(selected.OrderBy(
                     key => key, StringComparer.OrdinalIgnoreCase));
+                if (!recipes && !preset.allWorkbenches)
+                    preset.restrictToSelectedWorkbenches = true;
                 mod.SaveSettings();
                 Close();
             }

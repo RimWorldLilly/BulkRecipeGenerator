@@ -56,6 +56,8 @@ namespace Ad2mod
                             active = true,
                             multipliers = factors,
                             enabledMultipliers = enabled,
+                            allRecipes = true,
+                            recipeScopeInitialized = true,
                             allWorkbenches = true
                         }
                     };
@@ -80,6 +82,8 @@ namespace Ad2mod
                     active = true,
                     multipliers = new List<int> { 5, 10, 25, 50 },
                     enabledMultipliers = new List<int> { 5, 10, 25, 50 },
+                    allRecipes = true,
+                    recipeScopeInitialized = true,
                     allWorkbenches = true
                 });
             }
@@ -169,14 +173,21 @@ namespace Ad2mod
                 if (preset == null || !preset.active)
                     continue;
 
-                bool hasRecipeFilter = preset.recipeDefNames != null && preset.recipeDefNames.Count > 0;
-                if (hasRecipeFilter && !DefIdentity.Matches(preset.recipeDefNames, recipe))
+                bool hasRecipeFilter = !preset.allRecipes;
+                if (hasRecipeFilter &&
+                    (preset.recipeDefNames == null ||
+                     preset.recipeDefNames.Count == 0 ||
+                     !DefIdentity.Matches(preset.recipeDefNames, recipe)))
                     continue;
 
                 bool hasWorkbenchFilter = !preset.allWorkbenches &&
-                    preset.workbenchDefNames != null && preset.workbenchDefNames.Count > 0;
+                    preset.workbenchDefNames != null &&
+                    preset.workbenchDefNames.Count > 0;
 
-                // A preset with no recipe or workbench target is intentionally inactive.
+                if (!preset.allWorkbenches && !hasWorkbenchFilter &&
+                    preset.restrictToSelectedWorkbenches)
+                    continue;
+
                 if (!hasRecipeFilter && !preset.allWorkbenches && !hasWorkbenchFilter)
                     continue;
 

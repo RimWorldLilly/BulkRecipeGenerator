@@ -32,7 +32,7 @@
   <BRG.presetMultipliers>Multiplicateurs générés par ce préréglage</BRG.presetMultipliers>
   <BRG.targets>Cibles</BRG.targets>
   <BRG.allWorkbenches>Appliquer à tous les ateliers</BRG.allWorkbenches>
-  <BRG.allWorkbenchesInfo>Lorsque cette option est activée, la sélection individuelle des ateliers est ignorée.</BRG.allWorkbenchesInfo>
+  <BRG.allWorkbenchesInfo>Activé, le préréglage utilise tous les ateliers compatibles. Désactivé, seuls les ateliers sélectionnés sont utilisés ; une sélection vide ne génère aucune variante.</BRG.allWorkbenchesInfo>
   <BRG.allWorkbenchesSummary>Tous les ateliers</BRG.allWorkbenchesSummary>
   <BRG.selectedWorkbenchesSummary>{0} ateliers sélectionnés</BRG.selectedWorkbenchesSummary>
   <BRG.selectedRecipesSummary>{0} recettes sélectionnées</BRG.selectedRecipesSummary>
@@ -73,4 +73,15 @@
   <BRG.add>Ajouter</BRG.add>
   <BRG.invalidMultiplier>Saisissez un entier unique compris entre 2 et 1 000 000.</BRG.invalidMultiplier>
   <BRG.copySuffix>copie</BRG.copySuffix>
+  <BRG.recipeTargets>Portée des recettes</BRG.recipeTargets>
+  <BRG.allRecipes>Utiliser toutes les recettes compatibles</BRG.allRecipes>
+  <BRG.allRecipesInfo>Activé, toutes les recettes compatibles sont incluses. Désactivé, seules les recettes choisies ci-dessous sont utilisées ; une sélection vide ne génère aucune variante.</BRG.allRecipesInfo>
+  <BRG.allRecipesSummary>Toutes les recettes compatibles sont incluses.</BRG.allRecipesSummary>
+  <BRG.noRecipesSelected>Aucune recette n'est sélectionnée. Ouvrez le sélecteur et choisissez au moins une recette.</BRG.noRecipesSelected>
+  <BRG.noLoadedRecipes>Aucune des {0} recettes enregistrées n'est disponible parmi les mods actuellement chargés.</BRG.noLoadedRecipes>
+  <BRG.previewMoreRecipes>et {0} autres recettes</BRG.previewMoreRecipes>
+  <BRG.workbenchTargets>Portée des ateliers</BRG.workbenchTargets>
+  <BRG.noWorkbenchesSelected>Aucun atelier n'est sélectionné. Cette portée ne générera aucune variante.</BRG.noWorkbenchesSelected>
+  <BRG.presetRecipeAll>Toutes les recettes compatibles</BRG.presetRecipeAll>
+  <BRG.presetRecipeSelected>{0} recettes sélectionnées</BRG.presetRecipeSelected>
 </LanguageData>
