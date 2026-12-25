@@ -79,10 +79,11 @@ namespace Ad2mod
         // Keep the selector and generation pipeline on the same eligibility rules.
         public static bool IsEligibleSourceRecipe(RecipeDef recipe)
         {
-            if (recipe == null || IsNewRecipe(recipe) ||
+            // Surgery/treatment recipes also use RecipeDef, but do not manufacture a product.
+            if (recipe == null || IsNewRecipe(recipe) || recipe.IsSurgery ||
                 recipe.ingredients == null || recipe.ingredients.Count == 0 ||
                 recipe.products == null || recipe.products.Count != 1 ||
-                recipe.products[0]?.thingDef == null)
+                recipe.ProducedThingDef == null)
                 return false;
 
             if (!Ad2Mod.Settings.MakeBulkForQuality &&

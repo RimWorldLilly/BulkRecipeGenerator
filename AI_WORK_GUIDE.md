@@ -59,7 +59,7 @@
 - 레시피/제작대 선택창 모두 검색, 모드 필터, (레시피 창은 카테고리 필터), 전체/선택됨/선택 안 됨 필터 결과를 대상으로 `보이는 항목 전체 선택`과 `보이는 항목 선택 해제`를 제공한다. 버튼은 `BuildVisibleGroups()` 결과에만 적용하고 숨겨진 항목이나 다른 모드의 Def를 변경하지 않는다.
 - `RecipeDef.AllRecipeUsers`를 실제 생성 대상으로 사용할 때도 `IsWorkTable`인 ThingDef만 남긴다.
 - 레시피 선택창은 모드 목록 + 생산물 카테고리 목록 + 레시피 목록의 3열이다.
-- 레시피 선택 후보는 `Ad2.IsEligibleSourceRecipe()`로 통일한다. 재료가 1개 이상이고 유효한 생산물이 정확히 1종이며, `AllRecipeUsers` 중 실제 `IsWorkTable`인 제작대가 하나 이상 있어야 한다. 품질 제품 제한과 원본 작업량 제한도 실제 생성 설정과 동일하게 적용한다. `BuildGroups()`와 `BuildCategories()`는 이 후보만 표시하고, 선택창 생성 시 저장된 부적격 레시피 키도 정리한다.
+- 레시피 선택 후보는 `Ad2.IsEligibleSourceRecipe()`로 통일한다. `RecipeDef.IsSurgery`인 수술·치료 대상 레시피는 제외한다. 재료가 1개 이상이고 `ProducedThingDef`가 존재하는 실제 생산 레시피여야 하며, `AllRecipeUsers` 중 실제 `IsWorkTable`인 제작대가 하나 이상 있어야 한다. 품질 제품 제한과 원본 작업량 제한도 실제 생성 설정과 동일하게 적용한다. `BuildGroups()`와 `BuildCategories()`는 이 후보만 표시하고, 선택창 생성 시 저장된 부적격 레시피 키도 정리한다.
 - 모드/카테고리 필터 목록은 현재 적용 중인 항목에 `▶` 표식과 선택 강조 배경을 표시한다. 기본 `전체` 항목도 현재 선택 상태로 표시한다.
 - 카테고리는 RecipeDef.products의 ThingDef.thingCategories와 부모 카테고리를 기반으로 하며 분류 없는 레시피를 별도 제공한다.
 - 검색, 모드/카테고리 필터, 전체/선택됨/선택 안 됨 필터를 결합한다. 선택 상태는 필터 변경으로 초기화하지 않는다.
