@@ -13,6 +13,14 @@ namespace Ad2mod
         {
             public string key;
             public string label;
+            public int selectedCount;
+            public readonly List<Def> defs = new();
+        }
+
+        private sealed class VisibleModGroup
+        {
+            public ModGroup group;
+            public int selectedCount;
             public readonly List<Def> defs = new();
         }
 
@@ -22,12 +30,14 @@ namespace Ad2mod
             public string label;
             public int depth;
             public ThingCategoryDef category;
+            public TreeNode_ThingCategory node;
             public int selectedCount;
             public readonly List<CategoryEntry> children = new();
             public readonly HashSet<RecipeDef> recipes = new();
         }
 
         private const string NoCategoryKey = "__brg_no_category__";
+        private const int CategoryOpenMask = 1 << 29;
 
         private readonly BulkRecipePreset preset;
         private readonly bool recipes;
@@ -36,10 +46,23 @@ namespace Ad2mod
         private readonly List<CategoryEntry> categories;
         private readonly HashSet<string> selected;
         private readonly HashSet<string> collapsed = new();
-        private readonly HashSet<string> collapsedCategories = new();
-        private readonly List<CategoryEntry> visibleCategories = new();
-        private readonly Dictionary<string, List<CategoryEntry>> categoryEntriesByRecipeKey = new();
-        private bool visibleCategoriesDirty = true;
+        private readonly Dictionary<string, List<CategoryEntry>> categoryEntriesByRecipeKey = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, CategoryEntry> categoryByKey = new(StringComparer.Ordinal);
+        private readonly Dictionary<Def, string> defKeys = new();
+        private readonly Dictionary<Def, string> defSearchTerms = new();
+        private readonly Dictionary<Def, string> defRowLabels = new();
+        private readonly Dictionary<Def, ModGroup> groupByDef = new();
+        private readonly List<VisibleModGroup> visibleGroups = new();
+        private readonly RecipeCategoryTreeListing categoryListing;
+
+        private HashSet<RecipeDef> selectedCategoryRecipes;
+        private bool visibleGroupsDirty = true;
+        private bool categoryContentHeightDirty = true;
+        private float categoryContentHeight;
+        private int totalDefCount;
+        private int totalSelectedCount;
+        private int visibleDefCount;
+        private int visibleSelectedCount;
 
         private Vector2 modScrollPosition;
         private Vector2 categoryScrollPosition;
@@ -67,19 +90,22 @@ namespace Ad2mod
             groups = BuildGroups();
             categories = recipes ? BuildCategories() : new List<CategoryEntry>();
 
-            // Expand old defName-only entries without collapsing same-named Defs from different mods.
+            // Expand legacy defName-only entries without merging same-named Defs from different mods.
             IEnumerable<Def> availableDefs = groups.SelectMany(group => group.defs);
             DefIdentity.MigrateLegacyKeys(selected, availableDefs);
 
             // Remove saved keys that no longer belong to the supported selector candidates.
-            // This covers legacy non-workbench entries and recipes that cannot produce bulk variants.
             HashSet<string> validDefKeys = new HashSet<string>(
                 availableDefs.Select(def => DefIdentity.GetKey(def)),
                 StringComparer.Ordinal);
             selected.IntersectWith(validDefKeys);
 
+            BuildDefIndexes();
             if (recipes)
+            {
                 BuildCategorySelectionIndex();
+                categoryListing = new RecipeCategoryTreeListing(this);
+            }
 
             doCloseX = true;
             closeOnClickedOutside = false;
@@ -237,7 +263,8 @@ namespace Ad2mod
                 key = DefIdentity.GetKey(category),
                 label = category.LabelCap.ToString(),
                 depth = depth,
-                category = category
+                category = category,
+                node = node
             };
 
             // childThingDefs contains only products directly assigned to this category.
@@ -266,14 +293,42 @@ namespace Ad2mod
             return entry.recipes.Count > 0 ? entry : null;
         }
 
+        private void BuildDefIndexes()
+        {
+            defKeys.Clear();
+            defSearchTerms.Clear();
+            defRowLabels.Clear();
+            groupByDef.Clear();
+            totalDefCount = 0;
+            totalSelectedCount = selected.Count;
+
+            foreach (ModGroup group in groups)
+            {
+                group.selectedCount = 0;
+                foreach (Def def in group.defs)
+                {
+                    string key = DefIdentity.GetKey(def);
+                    string label = def.LabelCap.ToString();
+                    defKeys[def] = key;
+                    defSearchTerms[def] = label + "\n" + def.defName;
+                    defRowLabels[def] = label + "  [" + def.defName + "]";
+                    groupByDef[def] = group;
+                    totalDefCount++;
+
+                    if (selected.Contains(key))
+                        group.selectedCount++;
+                }
+            }
+        }
+
         private void BuildCategorySelectionIndex()
         {
             categoryEntriesByRecipeKey.Clear();
+            categoryByKey.Clear();
             foreach (CategoryEntry entry in categories)
                 RegisterCategorySelectionEntry(entry);
 
-            // Populate selection counts once. Later clicks update only the categories
-            // containing the changed recipe instead of scanning every category each frame.
+            // Initialize counts once. Later selections update only affected categories.
             foreach (string selectedKey in selected)
             {
                 if (!categoryEntriesByRecipeKey.TryGetValue(
@@ -287,6 +342,9 @@ namespace Ad2mod
 
         private void RegisterCategorySelectionEntry(CategoryEntry entry)
         {
+            if (entry.key != null)
+                categoryByKey[entry.key] = entry;
+
             foreach (RecipeDef recipe in entry.recipes)
             {
                 string recipeKey = DefIdentity.GetKey(recipe);
@@ -306,11 +364,21 @@ namespace Ad2mod
 
         private void SetSelected(Def def, bool isSelected)
         {
-            string key = DefIdentity.GetKey(def);
+            if (!defKeys.TryGetValue(def, out string key))
+                key = DefIdentity.GetKey(def);
+
             bool changed = isSelected ? selected.Add(key) : selected.Remove(key);
-            if (!changed || !recipes ||
-                !categoryEntriesByRecipeKey.TryGetValue(
-                    key, out List<CategoryEntry> entries))
+            if (!changed)
+                return;
+
+            totalSelectedCount += isSelected ? 1 : -1;
+            if (groupByDef.TryGetValue(def, out ModGroup group))
+                group.selectedCount += isSelected ? 1 : -1;
+
+            visibleGroupsDirty = true;
+
+            if (!recipes || !categoryEntriesByRecipeKey.TryGetValue(
+                key, out List<CategoryEntry> entries))
                 return;
 
             int delta = isSelected ? 1 : -1;
@@ -318,23 +386,204 @@ namespace Ad2mod
                 entry.selectedCount += delta;
         }
 
-        private void RebuildVisibleCategories()
+        private void SetSelectedCategory(string key)
         {
-            visibleCategories.Clear();
-            foreach (CategoryEntry entry in categories)
-                AddVisibleCategory(entry);
-
-            visibleCategoriesDirty = false;
-        }
-
-        private void AddVisibleCategory(CategoryEntry entry)
-        {
-            visibleCategories.Add(entry);
-            if (collapsedCategories.Contains(entry.key))
+            if (string.Equals(selectedCategoryKey, key, StringComparison.Ordinal))
                 return;
 
-            foreach (CategoryEntry child in entry.children)
-                AddVisibleCategory(child);
+            selectedCategoryKey = key;
+            selectedCategoryRecipes = key != null &&
+                categoryByKey.TryGetValue(key, out CategoryEntry entry)
+                    ? entry.recipes
+                    : null;
+
+            visibleGroupsDirty = true;
+            listScrollPosition = Vector2.zero;
+        }
+
+        private void MarkCategoryContentHeightDirty()
+        {
+            categoryContentHeightDirty = true;
+        }
+
+        private float GetCategoryContentHeight()
+        {
+            if (!categoryContentHeightDirty)
+                return categoryContentHeight;
+
+            int rowCount = 1; // The all-categories row.
+            foreach (CategoryEntry entry in categories)
+                rowCount += CountVisibleCategoryRows(entry);
+
+            categoryContentHeight = rowCount * 26f + 4f;
+            categoryContentHeightDirty = false;
+            return categoryContentHeight;
+        }
+
+        private int CountVisibleCategoryRows(CategoryEntry entry)
+        {
+            int count = 1;
+            if (entry.node != null && entry.node.IsOpen(CategoryOpenMask))
+            {
+                foreach (CategoryEntry child in entry.children)
+                    count += CountVisibleCategoryRows(child);
+            }
+
+            return count;
+        }
+
+        private void RebuildVisibleGroups()
+        {
+            visibleGroups.Clear();
+            visibleDefCount = 0;
+            visibleSelectedCount = 0;
+
+            string query = (search ?? string.Empty).Trim();
+            foreach (ModGroup group in groups)
+            {
+                if (selectedModKey != null &&
+                    !string.Equals(group.key, selectedModKey, StringComparison.Ordinal))
+                    continue;
+
+                bool groupMatchesSearch = query.Length > 0 &&
+                    group.label.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+                VisibleModGroup visible = new VisibleModGroup
+                {
+                    group = group
+                };
+
+                foreach (Def def in group.defs)
+                {
+                    if (query.Length > 0 && !groupMatchesSearch &&
+                        (!defSearchTerms.TryGetValue(def, out string searchTerms) ||
+                         searchTerms.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0))
+                        continue;
+
+                    if (selectedCategoryRecipes != null &&
+                        !selectedCategoryRecipes.Contains(def as RecipeDef))
+                        continue;
+
+                    string key = defKeys[def];
+                    bool isSelected = selected.Contains(key);
+                    if (selectionFilter == 1 && !isSelected)
+                        continue;
+                    if (selectionFilter == 2 && isSelected)
+                        continue;
+
+                    visible.defs.Add(def);
+                    if (isSelected)
+                        visible.selectedCount++;
+                }
+
+                if (visible.defs.Count == 0)
+                    continue;
+
+                visibleGroups.Add(visible);
+                visibleDefCount += visible.defs.Count;
+                visibleSelectedCount += visible.selectedCount;
+            }
+
+            visibleGroupsDirty = false;
+        }
+
+        private sealed class RecipeCategoryTreeListing : Listing_Tree
+        {
+            private readonly DefSelectionWindow owner;
+            private Rect visibleRect;
+
+            public RecipeCategoryTreeListing(DefSelectionWindow owner)
+            {
+                this.owner = owner;
+                lineHeight = 24f;
+                verticalSpacing = 2f;
+                nestIndentWidth = 14f;
+                maxOneColumn = true;
+            }
+
+            public void Draw(List<CategoryEntry> entries, Rect viewRect, Rect visibleRect)
+            {
+                this.visibleRect = visibleRect;
+                Begin(new Rect(0f, 0f, viewRect.width, viewRect.height));
+                Text.Font = GameFont.Small;
+
+                DrawAllCategoriesRow();
+                foreach (CategoryEntry entry in entries)
+                    DrawCategoryEntry(entry);
+
+                End();
+            }
+
+            private void DrawAllCategoriesRow()
+            {
+                float y = CurHeight;
+                Rect rowRect = new Rect(0f, y, ColumnWidth, lineHeight);
+                if (visibleRect.Overlaps(rowRect))
+                {
+                    Rect labelRect = new Rect(18f, y, ColumnWidth - 18f, lineHeight);
+                    if (owner.selectedCategoryKey == null)
+                        Widgets.DrawHighlightSelected(labelRect);
+                    if (Widgets.ButtonInvisible(labelRect, false))
+                        owner.SetSelectedCategory(null);
+
+                    LabelLeft(
+                        "BRG.allCategories".Translate() + " (" +
+                        owner.totalSelectedCount + "/" + owner.totalDefCount + ")",
+                        null,
+                        0,
+                        0f,
+                        null,
+                        0f);
+                }
+
+                EndLine();
+            }
+
+            private void DrawCategoryEntry(CategoryEntry entry)
+            {
+                int depth = entry.depth;
+                float y = CurHeight;
+                Rect rowRect = new Rect(0f, y, ColumnWidth, lineHeight);
+                bool rowVisible = visibleRect.Overlaps(rowRect);
+
+                if (rowVisible && entry.node != null && entry.children.Count > 0 &&
+                    OpenCloseWidget(entry.node, depth, CategoryOpenMask))
+                {
+                    owner.MarkCategoryContentHeightDirty();
+                }
+
+                if (rowVisible)
+                {
+                    float labelX = XAtIndentLevel(depth) + 18f;
+                    Rect labelRect = new Rect(
+                        labelX,
+                        y,
+                        Math.Max(1f, ColumnWidth - labelX),
+                        lineHeight);
+
+                    if (owner.selectedCategoryKey == entry.key)
+                        Widgets.DrawHighlightSelected(labelRect);
+                    if (Widgets.ButtonInvisible(labelRect, false))
+                        owner.SetSelectedCategory(entry.key);
+
+                    string label = entry.label + " (" +
+                        entry.selectedCount + "/" + entry.recipes.Count + ")";
+                    LabelLeft(
+                        label,
+                        entry.category?.description,
+                        depth,
+                        0f,
+                        null,
+                        0f);
+                }
+
+                EndLine();
+
+                if (entry.node != null && entry.node.IsOpen(CategoryOpenMask))
+                {
+                    foreach (CategoryEntry child in entry.children)
+                        DrawCategoryEntry(child);
+                }
+            }
         }
 
         public override void DoWindowContents(Rect inRect)
@@ -373,8 +622,11 @@ namespace Ad2mod
                 new Rect(contentX + 62f, 38f, contentWidth - 70f, 28f),
                 search ?? string.Empty);
             if (!string.Equals(updatedSearch, search, StringComparison.Ordinal))
+            {
+                search = updatedSearch;
+                visibleGroupsDirty = true;
                 listScrollPosition = Vector2.zero;
-            search = updatedSearch;
+            }
 
             string[] filterLabels =
             {
@@ -400,12 +652,14 @@ namespace Ad2mod
                     selectionFilter != index)
                 {
                     selectionFilter = index;
+                    visibleGroupsDirty = true;
                     listScrollPosition = Vector2.zero;
                 }
             }
 
-            List<(ModGroup group, List<Def> defs)> visible = BuildVisibleGroups();
-            int visibleDefCount = visible.Sum(item => item.defs.Count);
+            if (visibleGroupsDirty)
+                RebuildVisibleGroups();
+
             const float visibleActionGap = 6f;
             float visibleActionWidth = (contentWidth - visibleActionGap) / 2f;
 
@@ -413,7 +667,7 @@ namespace Ad2mod
                 new Rect(contentX, 102f, visibleActionWidth, 28f),
                 "BRG.selectVisible".Translate(visibleDefCount)))
             {
-                foreach (var item in visible)
+                foreach (VisibleModGroup item in visibleGroups)
                 {
                     foreach (Def def in item.defs)
                         SetSelected(def, true);
@@ -426,7 +680,7 @@ namespace Ad2mod
                     visibleActionWidth, 28f),
                 "BRG.clearVisible".Translate(visibleDefCount)))
             {
-                foreach (var item in visible)
+                foreach (VisibleModGroup item in visibleGroups)
                 {
                     foreach (Def def in item.defs)
                         SetSelected(def, false);
@@ -435,11 +689,13 @@ namespace Ad2mod
             }
 
             float contentHeight = 0f;
-            foreach (var item in visible)
-                contentHeight += 30f + (collapsed.Contains(item.group.key)
-                    ? 0f
-                    : item.defs.Count * 28f);
-            if (visible.Count == 0)
+            foreach (VisibleModGroup item in visibleGroups)
+            {
+                contentHeight += 30f;
+                if (!collapsed.Contains(item.group.key))
+                    contentHeight += item.defs.Count * 28f;
+            }
+            if (visibleGroups.Count == 0)
                 contentHeight = 34f;
 
             Rect outRect = new Rect(contentX, 136f, contentWidth, inRect.height - 180f);
@@ -450,72 +706,94 @@ namespace Ad2mod
                 Math.Max(outRect.height, contentHeight));
 
             Widgets.BeginScrollView(outRect, ref listScrollPosition, viewRect);
+            Rect visibleListRect = new Rect(
+                0f,
+                listScrollPosition.y,
+                outRect.width,
+                outRect.height);
             float y = 0f;
 
-            foreach (var item in visible)
+            foreach (VisibleModGroup item in visibleGroups)
             {
                 ModGroup group = item.group;
-                List<Def> defs = item.defs;
                 Rect header = new Rect(0f, y, viewRect.width, 28f);
-                Widgets.DrawMenuSection(header);
-
-                const float actionWidth = 72f;
-                Rect groupButton = new Rect(
-                    header.x + 4f,
-                    header.y + 1f,
-                    header.width - actionWidth * 2f - 16f,
-                    26f);
-
-                string arrow = collapsed.Contains(group.key) ? "▶ " : "▼ ";
-                int selectedInGroup = defs.Count(def =>
-                    selected.Contains(DefIdentity.GetKey(def)));
-                string groupSummary = group.label + " (" +
-                    selectedInGroup + "/" + defs.Count + ")";
-
-                if (Widgets.ButtonText(groupButton, arrow + groupSummary))
+                if (visibleListRect.Overlaps(header))
                 {
-                    if (!collapsed.Add(group.key))
-                        collapsed.Remove(group.key);
-                }
+                    Widgets.DrawMenuSection(header);
 
-                if (Widgets.ButtonText(
-                    new Rect(header.xMax - actionWidth * 2f - 4f,
-                        header.y + 1f, actionWidth, 26f),
-                    "BRG.selectAll".Translate()))
-                {
-                    foreach (Def def in defs)
-                        SetSelected(def, true);
-                }
+                    const float actionWidth = 72f;
+                    Rect groupButton = new Rect(
+                        header.x + 4f,
+                        header.y + 1f,
+                        header.width - actionWidth * 2f - 16f,
+                        26f);
 
-                if (Widgets.ButtonText(
-                    new Rect(header.xMax - actionWidth - 2f,
-                        header.y + 1f, actionWidth, 26f),
-                    "BRG.clear".Translate()))
-                {
-                    foreach (Def def in defs)
-                        SetSelected(def, false);
+                    string arrow = collapsed.Contains(group.key) ? "▶ " : "▼ ";
+                    string groupSummary = group.label + " (" +
+                        item.selectedCount + "/" + item.defs.Count + ")";
+
+                    if (Widgets.ButtonText(groupButton, arrow + groupSummary))
+                    {
+                        if (!collapsed.Add(group.key))
+                            collapsed.Remove(group.key);
+                    }
+
+                    if (Widgets.ButtonText(
+                        new Rect(header.xMax - actionWidth * 2f - 4f,
+                            header.y + 1f, actionWidth, 26f),
+                        "BRG.selectAll".Translate()))
+                    {
+                        foreach (Def def in item.defs)
+                            SetSelected(def, true);
+                    }
+
+                    if (Widgets.ButtonText(
+                        new Rect(header.xMax - actionWidth - 2f,
+                            header.y + 1f, actionWidth, 26f),
+                        "BRG.clear".Translate()))
+                    {
+                        foreach (Def def in item.defs)
+                            SetSelected(def, false);
+                    }
                 }
 
                 y += 30f;
                 if (collapsed.Contains(group.key))
                     continue;
 
-                foreach (Def def in defs)
+                float defsStartY = y;
+                int firstIndex = Math.Max(
+                    0,
+                    (int)Math.Floor((visibleListRect.yMin - defsStartY) / 28f) - 1);
+                int lastIndex = Math.Min(
+                    item.defs.Count,
+                    (int)Math.Ceiling((visibleListRect.yMax - defsStartY) / 28f) + 1);
+
+                for (int index = firstIndex; index < lastIndex; index++)
                 {
-                    Rect row = new Rect(8f, y, viewRect.width - 12f, 26f);
-                    bool isSelected = selected.Contains(DefIdentity.GetKey(def));
+                    Def def = item.defs[index];
+                    Rect row = new Rect(
+                        8f,
+                        defsStartY + index * 28f,
+                        viewRect.width - 12f,
+                        26f);
+                    if (!visibleListRect.Overlaps(row))
+                        continue;
+
+                    bool isSelected = selected.Contains(defKeys[def]);
                     Widgets.CheckboxLabeled(
                         row,
-                        def.LabelCap + "  [" + def.defName + "]",
+                        defRowLabels[def],
                         ref isSelected);
-
                     SetSelected(def, isSelected);
-
-                    y += 28f;
                 }
+
+                y += item.defs.Count * 28f;
+                if (y > visibleListRect.yMax)
+                    break;
             }
 
-            if (visible.Count == 0)
+            if (visibleGroups.Count == 0)
             {
                 Widgets.Label(new Rect(8f, 4f, viewRect.width - 16f, 28f),
                     "BRG.noMatchingDefs".Translate());
@@ -523,11 +801,8 @@ namespace Ad2mod
 
             Widgets.EndScrollView();
 
-            int visibleSelectedCount = visible.Sum(item =>
-                item.defs.Count(def => selected.Contains(DefIdentity.GetKey(def))));
-
             Widgets.Label(new Rect(0f, inRect.height - 38f, 220f, 28f),
-                "BRG.selectedCount".Translate(selected.Count));
+                "BRG.selectedCount".Translate(totalSelectedCount));
             Widgets.Label(new Rect(225f, inRect.height - 38f, 250f, 28f),
                 "BRG.visibleSelectedCount".Translate(visibleSelectedCount));
 
@@ -569,10 +844,6 @@ namespace Ad2mod
                 rect.y + 24f,
                 innerWidth,
                 Math.Max(24f, rect.height - 29f));
-
-            int totalDefs = groups.Sum(group => group.defs.Count);
-            int totalSelected = groups.Sum(group =>
-                group.defs.Count(def => selected.Contains(DefIdentity.GetKey(def))));
             float contentHeight = 26f * (groups.Count + 1);
             Rect viewRect = new Rect(
                 0f,
@@ -581,30 +852,63 @@ namespace Ad2mod
                 Math.Max(outRect.height, contentHeight));
 
             Widgets.BeginScrollView(outRect, ref modScrollPosition, viewRect);
-            float y = 0f;
+            Rect visibleRect = new Rect(
+                0f,
+                modScrollPosition.y,
+                outRect.width,
+                outRect.height);
 
-            DrawModButton(
-                new Rect(0f, y, viewRect.width, 25f),
+            DrawModRow(
+                new Rect(0f, 0f, viewRect.width, 25f),
+                visibleRect,
                 null,
                 "BRG.allMods".Translate(),
-                totalSelected,
-                totalDefs);
-            y += 26f;
+                totalSelectedCount,
+                totalDefCount);
 
+            float y = 26f;
             foreach (ModGroup group in groups)
             {
-                int selectedCount = group.defs.Count(def =>
-                    selected.Contains(DefIdentity.GetKey(def)));
-                DrawModButton(
+                DrawModRow(
                     new Rect(0f, y, viewRect.width, 25f),
+                    visibleRect,
                     group.key,
                     group.label,
-                    selectedCount,
+                    group.selectedCount,
                     group.defs.Count);
                 y += 26f;
             }
 
             Widgets.EndScrollView();
+        }
+
+        private void DrawModRow(
+            Rect rowRect,
+            Rect visibleRect,
+            string key,
+            string label,
+            int selectedCount,
+            int totalCount)
+        {
+            if (!visibleRect.Overlaps(rowRect))
+                return;
+
+            bool isActive = selectedModKey == key;
+            if (isActive)
+                Widgets.DrawHighlightSelected(rowRect);
+
+            string marker = isActive ? "▶ " : "   ";
+            Widgets.Label(
+                rowRect,
+                marker + label + " (" + selectedCount + "/" + totalCount + ")");
+
+            // A normal list row with an invisible click region, not a button-styled row.
+            if (Widgets.ButtonInvisible(rowRect, false) && !isActive)
+            {
+                selectedModKey = key;
+                visibleGroupsDirty = true;
+                listScrollPosition = Vector2.zero;
+            }
         }
 
         private void DrawCategoryColumn(Rect rect)
@@ -621,11 +925,7 @@ namespace Ad2mod
                 rect.y + 24f,
                 innerWidth,
                 Math.Max(24f, rect.height - 29f));
-
-            if (visibleCategoriesDirty)
-                RebuildVisibleCategories();
-
-            float contentHeight = 26f * (visibleCategories.Count + 1);
+            float contentHeight = GetCategoryContentHeight();
             Rect viewRect = new Rect(
                 0f,
                 0f,
@@ -633,129 +933,14 @@ namespace Ad2mod
                 Math.Max(outRect.height, contentHeight));
 
             Widgets.BeginScrollView(outRect, ref categoryScrollPosition, viewRect);
-            int totalRecipes = groups.Sum(group => group.defs.Count);
-            float y = 0f;
-
-            DrawCategoryButton(
-                new Rect(0f, y, viewRect.width, 25f),
-                null,
-                "BRG.allCategories".Translate(),
-                selected.Count,
-                totalRecipes);
-            y += 26f;
-
-            foreach (CategoryEntry entry in visibleCategories)
-            {
-                float indent = Math.Min(entry.depth, 8) * 14f;
-                Rect expandRect = new Rect(indent, y, 18f, 25f);
-                if (entry.children.Count > 0 &&
-                    Widgets.ButtonText(expandRect,
-                        collapsedCategories.Contains(entry.key) ? "+" : "-"))
-                {
-                    if (!collapsedCategories.Add(entry.key))
-                        collapsedCategories.Remove(entry.key);
-
-                    visibleCategoriesDirty = true;
-                }
-
-                Rect categoryRect = new Rect(
-                    indent + 18f,
-                    y,
-                    Math.Max(1f, viewRect.width - indent - 18f),
-                    25f);
-
-                DrawCategoryButton(
-                    categoryRect,
-                    entry.key,
-                    entry.label,
-                    entry.selectedCount,
-                    entry.recipes.Count);
-                y += 26f;
-            }
-
+            Rect visibleRect = new Rect(
+                0f,
+                categoryScrollPosition.y,
+                outRect.width,
+                outRect.height);
+            categoryListing.Draw(categories, viewRect, visibleRect);
             Widgets.EndScrollView();
         }
 
-        private void DrawModButton(Rect rect, string key, string label,
-            int selectedCount, int totalCount)
-        {
-            bool isActive = selectedModKey == key;
-            string marker = isActive ? "▶ " : "   ";
-            string text = marker + label + " (" + selectedCount + "/" + totalCount + ")";
-
-            // Draw the selected highlight after ButtonText so the button background
-            // cannot cover the active-filter state. The marker remains visible too.
-            bool clicked = Widgets.ButtonText(rect, text);
-            if (isActive)
-                Widgets.DrawHighlightSelected(rect);
-
-            if (clicked && !isActive)
-            {
-                selectedModKey = key;
-                listScrollPosition = Vector2.zero;
-            }
-        }
-
-        private void DrawCategoryButton(Rect rect, string key, string label,
-            int selectedCount, int totalCount)
-        {
-            bool isActive = selectedCategoryKey == key;
-            string marker = isActive ? "▶ " : "   ";
-            string text = marker + label + " (" + selectedCount + "/" + totalCount + ")";
-
-            // Match the mod filter: show the active category after the button is drawn.
-            bool clicked = Widgets.ButtonText(rect, text);
-            if (isActive)
-                Widgets.DrawHighlightSelected(rect);
-
-            if (clicked && !isActive)
-            {
-                selectedCategoryKey = key;
-                listScrollPosition = Vector2.zero;
-            }
-        }
-
-        private List<(ModGroup group, List<Def> defs)> BuildVisibleGroups()
-        {
-            List<(ModGroup group, List<Def> defs)> visible = new();
-            string query = (search ?? string.Empty).Trim();
-
-            foreach (ModGroup group in groups)
-            {
-                if (selectedModKey != null &&
-                    !string.Equals(group.key, selectedModKey, StringComparison.Ordinal))
-                    continue;
-
-                List<Def> filtered = group.defs
-                    .Where(def =>
-                        query.Length == 0 ||
-                        def.defName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        def.LabelCap.ToString().IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        group.label.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
-                    .Where(MatchesSelectedCategory)
-                    .Where(def => selectionFilter == 0 ||
-                        (selectionFilter == 1 && selected.Contains(DefIdentity.GetKey(def))) ||
-                        (selectionFilter == 2 && !selected.Contains(DefIdentity.GetKey(def))))
-                    .ToList();
-
-                if (filtered.Count > 0)
-                    visible.Add((group, filtered));
-            }
-
-            return visible;
-        }
-
-        private bool MatchesSelectedCategory(Def def)
-        {
-            if (!recipes || selectedCategoryKey == null)
-                return true;
-
-            CategoryEntry category = categories.FirstOrDefault(
-                entry => entry.key == selectedCategoryKey);
-            if (category == null)
-                return true;
-
-            return category.recipes.Contains(def as RecipeDef);
-        }
     }
 }
