@@ -66,6 +66,7 @@
 - 레시피 Def 목록도 현재 스크롤 영역에 있는 체크박스만 렌더링한다. 현재 화면 바깥의 항목은 행 높이만 계산하고 체크박스 GUI를 생성하지 않는다.
 - Def별 검색 문자열과 표시 레이블, 모드별 선택 개수, 전체 선택 개수 및 현재 필터 결과를 캐시한다. 검색·모드·카테고리·선택 상태가 변경된 경우에만 필터 결과를 다시 만든다. DoWindowContents에서 LINQ로 전체 Def를 매 프레임 재필터링하거나 모드별 선택 개수를 다시 세지 않는다.
 - 카테고리 트리는 게임 기본 TreeNode의 OpenMask 상태를 사용한다. 트리 스크롤 높이는 접기/펼치기가 바뀐 경우에만 다시 계산한다.
+- 선택 카테고리 키 조회는 최상위 `categories` 리스트에서 `FirstOrDefault`로 하지 않는다. 모든 하위 카테고리를 포함해 한 번 만든 `categoryByKey` 인덱스를 사용하고, 선택한 항목의 전체 후손 레시피 집합을 필터에 적용한다. 하위 카테고리 행 클릭 시 선택 강조와 레시피 목록 필터가 모두 바뀌는지 확인한다.
 - 카테고리 계층은 직접 재구성하지 말고 RimWorld 내장 `ThingCategoryNodeDatabase.RootNode`, `TreeNode_ThingCategory.ChildCategoryNodes`, `ThingCategoryDef.childCategories`, `childThingDefs`를 재사용한다. `ThingCategoryNodeDatabase.initialized`를 확인하고 게임 초기화가 만든 카테고리 트리를 기준으로 한다.
 - 카테고리 필터에 필요한 레시피 연결은 선택창 생성 시 한 번만 `ThingDef -> 적격 RecipeDef` 인덱스로 구성한다. 각 내장 카테고리의 직접 `childThingDefs`와 자식 노드의 레시피 집합을 합산해 부모 카테고리가 하위 레시피를 포함하도록 한다. 매 UI 프레임마다 전체 RecipeDef나 ThingCategoryDef를 순회하지 않는다.
 - 보이는 카테고리 목록은 접힘 상태가 바뀔 때만 재생성한다. 카테고리별 선택 개수는 최초 한 번 계산한 뒤 레시피 선택이 변경된 경우 해당 레시피가 속한 카테고리만 증감시킨다. 분류 없는 레시피는 별도 항목으로 표시한다.
