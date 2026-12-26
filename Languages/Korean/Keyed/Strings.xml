@@ -21,7 +21,10 @@
   <BRG.qualityitemsinfo>품질이 있는 아이템을 생산하는 레시피에도 대량 제작 변형을 생성합니다.</BRG.qualityitemsinfo>
   <BRG.sameforall>모든 제품에 동일한 품질 적용</BRG.sameforall>
   <BRG.sameforallinfo>품질이 있는 제품을 여러 개 생산할 때 모든 제품에 같은 품질을 적용합니다.</BRG.sameforallinfo>
-  <BRG.removerecipes>현재 저장에서 대량 제작 레시피를 사용하는 제작 명령 제거</BRG.removerecipes>
+  <BRG.removerecipes>대량 제작 명령 삭제</BRG.removerecipes>
+  <BRG.removerecipesInfo>현재 로드된 맵의 정착민 소유 제작대에서 대량 제작 레시피를 사용하는 제작 명령을 모두 제거합니다.</BRG.removerecipesInfo>
+  <BRG.removeBillsTitle>제작 명령 삭제 확인</BRG.removeBillsTitle>
+  <BRG.confirmRemoveBills>현재 로드된 맵의 정착민 소유 제작대에서 대량 제작 레시피를 사용하는 모든 제작 명령을 삭제할까요? 이 작업은 되돌릴 수 없습니다.</BRG.confirmRemoveBills>
   <BRG.billsremoved>{0}개의 제작 명령을 제거했습니다.</BRG.billsremoved>
   <BRG.removeBillsUnavailable>현재 저장의 제작 명령을 검색할 수 없습니다.</BRG.removeBillsUnavailable>
   <BRG.presets>프리셋</BRG.presets>

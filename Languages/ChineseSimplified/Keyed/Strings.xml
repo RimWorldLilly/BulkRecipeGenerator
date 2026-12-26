@@ -20,7 +20,10 @@
   <BRG.sameforall>所有物品质量相同</BRG.sameforall>
   <BRG.sameforallinfo>制作具有品质的物品的配方将对所有制作的物品使用相同的品质。灵感将适用于所有制作的物品。</BRG.sameforallinfo>
   <BRG.world>世界设置</BRG.world>
-  <BRG.removerecipes>移除使用已生成批量配方的制造单</BRG.removerecipes>
+  <BRG.removerecipes>删除批量制作单</BRG.removerecipes>
+  <BRG.removerecipesInfo>删除所有已加载地图上殖民者拥有的工作台中使用已生成批量配方的制造单。</BRG.removerecipesInfo>
+  <BRG.removeBillsTitle>确认删除制造单</BRG.removeBillsTitle>
+  <BRG.confirmRemoveBills>要删除所有已加载地图上殖民者拥有的工作台中使用已生成批量配方的制造单吗？此操作无法撤销。</BRG.confirmRemoveBills>
   <BRG.billsremoved>{0}已删除的账单</BRG.billsremoved>
 
   <BRG.settingsCategory>Bulk Recipe Generator</BRG.settingsCategory>

@@ -19,7 +19,10 @@
   <BRG.sameforall>Same quality for all items</BRG.sameforall>
   <BRG.sameforallinfo>Recipes that make items that have quality will use the same quality for all created items. Inspiration will apply to all items created.</BRG.sameforallinfo>
   <BRG.world>World settings</BRG.world>
-  <BRG.removerecipes>Remove bills using generated bulk recipes</BRG.removerecipes>
+  <BRG.removerecipes>Delete bulk bills</BRG.removerecipes>
+  <BRG.removerecipesInfo>Removes bills using generated bulk recipes from colonist-owned workbenches on all currently loaded maps.</BRG.removerecipesInfo>
+  <BRG.removeBillsTitle>Confirm bill deletion</BRG.removeBillsTitle>
+  <BRG.confirmRemoveBills>Delete all bills using generated bulk recipes from colonist-owned workbenches on all currently loaded maps? This cannot be undone.</BRG.confirmRemoveBills>
   <BRG.billsremoved>{0} bills removed</BRG.billsremoved>
 
   <BRG.settingsCategory>Bulk Recipe Generator</BRG.settingsCategory>

@@ -20,7 +20,10 @@
   <BRG.sameforall>Gleiche Qualität für alle Artikel</BRG.sameforall>
   <BRG.sameforallinfo>Rezepte, die Gegenstände mit Qualität herstellen, verwenden die gleiche Qualität für alle hergestellten Gegenstände. Die Inspiration gilt für alle hergestellten Gegenstände.</BRG.sameforallinfo>
   <BRG.world>Weltweite Einstellungen</BRG.world>
-  <BRG.removerecipes>Aufträge mit generierten Großrezepten entfernen</BRG.removerecipes>
+  <BRG.removerecipes>Großaufträge löschen</BRG.removerecipes>
+  <BRG.removerecipesInfo>Entfernt Aufträge mit generierten Großrezepten von kolonieeigenen Werkbänken auf allen derzeit geladenen Karten.</BRG.removerecipesInfo>
+  <BRG.removeBillsTitle>Löschen von Aufträgen bestätigen</BRG.removeBillsTitle>
+  <BRG.confirmRemoveBills>Alle Aufträge mit generierten Großrezepten von kolonieeigenen Werkbänken auf allen derzeit geladenen Karten löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.</BRG.confirmRemoveBills>
   <BRG.billsremoved>{0} Rechnungen entfernt</BRG.billsremoved>
 
   <BRG.settingsCategory>Bulk Recipe Generator</BRG.settingsCategory>

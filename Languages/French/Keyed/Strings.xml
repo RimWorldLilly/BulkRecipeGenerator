@@ -20,7 +20,10 @@
   <BRG.sameforall>Qualité identique pour tous les articles</BRG.sameforall>
   <BRG.sameforallinfo>Les recettes qui produisent des objets ayant une qualité utiliseront la même qualité pour tous les objets créés. L'inspiration s'applique à tous les objets créés.</BRG.sameforallinfo>
   <BRG.world>Paramètres du monde</BRG.world>
-  <BRG.removerecipes>Supprimer les ordres utilisant des recettes en vrac générées</BRG.removerecipes>
+  <BRG.removerecipes>Supprimer les ordres en lot</BRG.removerecipes>
+  <BRG.removerecipesInfo>Supprime les ordres utilisant des recettes en lot générées sur les établis des colons de toutes les cartes actuellement chargées.</BRG.removerecipesInfo>
+  <BRG.removeBillsTitle>Confirmer la suppression des ordres</BRG.removeBillsTitle>
+  <BRG.confirmRemoveBills>Supprimer tous les ordres utilisant des recettes en lot générées sur les établis des colons de toutes les cartes actuellement chargées ? Cette action est irréversible.</BRG.confirmRemoveBills>
   <BRG.billsremoved>{0} factures supprimées</BRG.billsremoved>
 
   <BRG.settingsCategory>Bulk Recipe Generator</BRG.settingsCategory>

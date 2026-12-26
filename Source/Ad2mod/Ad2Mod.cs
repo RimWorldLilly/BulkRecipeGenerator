@@ -161,29 +161,22 @@ namespace Ad2mod
             y += lineHeight + 2f;
             if (Current.Game != null)
             {
+                Rect removeBillsRect = new Rect(
+                    inner.x, y, 190f, lineHeight + 2f);
                 if (Widgets.ButtonText(
-                    new Rect(inner.x, y, 270f, lineHeight + 2f),
+                    removeBillsRect,
                     "BRG.removerecipes".Translate()))
                 {
-                    try
-                    {
-                        List<Bill> bills = Ad2.FindRecipesUses();
-                        foreach (Bill bill in bills)
-                            bill.billStack.Delete(bill);
-
-                        Messages.Message(
-                            "BRG.billsremoved".Translate(bills.Count),
-                            MessageTypeDefOf.NeutralEvent);
-                    }
-                    catch (Exception exception)
-                    {
-                        Log.Warning("[BulkRecipeGenerator]: Could not scan current save for generated bills: " + exception);
-                        Messages.Message(
-                            "BRG.removeBillsUnavailable".Translate(),
-                            MessageTypeDefOf.RejectInput,
-                            false);
-                    }
+                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
+                        "BRG.confirmRemoveBills".Translate(),
+                        RemoveGeneratedBills,
+                        destructive: true,
+                        title: "BRG.removeBillsTitle".Translate()));
                 }
+
+                TooltipHandler.TipRegion(
+                    removeBillsRect,
+                    "BRG.removerecipesInfo".Translate());
             }
 
             if (currentVersion != null)
@@ -193,6 +186,29 @@ namespace Ad2mod
                     new Rect(inner.xMax - 220f, y, 220f, lineHeight),
                     "BRG.modversion".Translate(currentVersion));
                 GUI.contentColor = Color.white;
+            }
+        }
+
+        private void RemoveGeneratedBills()
+        {
+            try
+            {
+                // Re-scan only after explicit confirmation so the latest bill state is used.
+                List<Bill> bills = Ad2.FindRecipesUses();
+                foreach (Bill bill in bills)
+                    bill.billStack.Delete(bill);
+
+                Messages.Message(
+                    "BRG.billsremoved".Translate(bills.Count),
+                    MessageTypeDefOf.NeutralEvent);
+            }
+            catch (Exception exception)
+            {
+                Log.Warning("[BulkRecipeGenerator]: Could not scan current maps for generated bills: " + exception);
+                Messages.Message(
+                    "BRG.removeBillsUnavailable".Translate(),
+                    MessageTypeDefOf.RejectInput,
+                    false);
             }
         }
 
