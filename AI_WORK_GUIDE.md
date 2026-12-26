@@ -61,7 +61,9 @@
 - 레시피 선택창은 모드 목록 + 생산물 카테고리 목록 + 레시피 목록의 3열이다.
 - 레시피 선택 후보는 `Ad2.IsEligibleSourceRecipe()`로 통일한다. `RecipeDef.IsSurgery`인 수술·치료 대상 레시피는 제외한다. 재료가 1개 이상이고 `ProducedThingDef`가 존재하는 실제 생산 레시피여야 하며, `AllRecipeUsers` 중 실제 `IsWorkTable`인 제작대가 하나 이상 있어야 한다. 품질 제품 제한과 원본 작업량 제한도 실제 생성 설정과 동일하게 적용한다. `BuildGroups()`와 `BuildCategories()`는 이 후보만 표시하고, 선택창 생성 시 저장된 부적격 레시피 키도 정리한다.
 - 모드/카테고리 필터 목록은 현재 적용 중인 항목에 `▶` 표식과 선택 강조 배경을 표시한다. 기본 `전체` 항목도 현재 선택 상태로 표시한다.
-- 카테고리는 RecipeDef.products의 ThingDef.thingCategories와 부모 카테고리를 기반으로 한다. 게임 내 Thing Category 필터처럼 계층형 트리로 표시하고, 자식이 있는 노드에 접기/펼치기 버튼을 제공한다. 하위 항목은 깊이에 따라 실제 들여쓰기로 표시한다. 부모 카테고리의 레시피 집합에는 모든 하위 카테고리의 레시피가 포함되어야 하며, 부모를 접어도 부모 필터의 의미는 바뀌지 않는다. 분류 없는 레시피는 별도 항목으로 표시한다.
+- 카테고리 계층은 직접 재구성하지 말고 RimWorld 내장 `ThingCategoryNodeDatabase.RootNode`, `TreeNode_ThingCategory.ChildCategoryNodes`, `ThingCategoryDef.childCategories`, `childThingDefs`를 재사용한다. `ThingCategoryNodeDatabase.initialized`를 확인하고 게임 초기화가 만든 카테고리 트리를 기준으로 한다.
+- 카테고리 필터에 필요한 레시피 연결은 선택창 생성 시 한 번만 `ThingDef -> 적격 RecipeDef` 인덱스로 구성한다. 각 내장 카테고리의 직접 `childThingDefs`와 자식 노드의 레시피 집합을 합산해 부모 카테고리가 하위 레시피를 포함하도록 한다. 매 UI 프레임마다 전체 RecipeDef나 ThingCategoryDef를 순회하지 않는다.
+- 보이는 카테고리 목록은 접힘 상태가 바뀔 때만 재생성한다. 카테고리별 선택 개수는 최초 한 번 계산한 뒤 레시피 선택이 변경된 경우 해당 레시피가 속한 카테고리만 증감시킨다. 분류 없는 레시피는 별도 항목으로 표시한다.
 - 검색, 모드/카테고리 필터, 전체/선택됨/선택 안 됨 필터를 결합한다. 선택 상태는 필터 변경으로 초기화하지 않는다.
 - 그룹의 전체 선택/해제는 현재 화면에 필터링된 항목에만 적용한다.
 - Def 선택 키는 packageId::defName을 사용한다. 기존 defName-only 키도 적용 판정에서 읽고 선택창 저장 시 안정 키로 변환한다.
@@ -93,6 +95,7 @@
 - `Ad2.genRecipes()`는 생성 Def를 `DefDatabase<RecipeDef>`에 추가하므로 반드시 원본 `AllDefsListForReading`을 `ToList()`로 복사한 스냅샷을 순회한다. 원본 DB 목록을 `foreach`로 직접 열거하면서 같은 DB에 추가하면 `Collection was modified` 예외가 발생한다. `Ad2` 정적 초기화는 `ThingDef.AllRecipes` 패치를 통한 최초 조회 시점까지 지연될 수 있으므로 초기 로드만으로 이 경로가 검증됐다고 판단하지 않는다.
 - 설정 전체 정규화는 로드·저장 시점에 수행하고 Def 생성 경로는 검증된 설정을 읽기 전용으로 사용한다.
 - 대량 Def 선택 UI에서 필터는 선택 집합을 변경하지 않는다. 그룹 일괄 선택/해제만 현재 필터 결과를 대상으로 한다.
+- 카테고리 필터는 게임 내장 ThingCategory 트리와 `childThingDefs` 인덱스를 재사용한다. 카테고리 목록, 선택 개수 및 펼침 상태의 파생 데이터는 변경 시점에만 갱신하고 매 프레임 전체 재계산하지 않는다.
 - Def 식별에 defName 단독 키를 새로 도입하지 않는다. 모드 간 동명 Def 충돌을 방지하도록 packageId::defName을 유지한다.
 - 미로드/삭제된 모드 Def가 저장 키에 남아도 게임을 중단하지 않는다.
 - 레시피를 생성하지 않는 프리셋은 작업대·레시피 대상이 모두 비어 있고 모든 제작대도 꺼진 상태인지 확인한다.
