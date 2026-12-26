@@ -8,7 +8,7 @@ A RimWorld 1.7 mod that generates bulk variants of eligible recipes at game star
 - Define multiplier lists per preset and enable only the multipliers to generate. Multipliers are integers from 2 to 1,000,000.
 - Select workbenches and recipes independently for each preset, or enable all workbenches.
 - Browse workbenches and recipes by source mod.
-- Filter recipes by the Thing Category hierarchy of their products. Recipes without a product category remain available under a separate uncategorized entry.
+- The recipe selector displays product Thing Categories as a collapsible tree, similar to the in-game category filter. Expand or collapse child categories; selecting a parent still includes recipes from all descendants. Recipes without a product category remain available under a separate uncategorized entry.
 - Search, filter by all/selected/unselected, select or clear visible mod groups, and inspect selection counts.
 - Merge targets when multiple presets request the same source recipe and multiplier, avoiding duplicate generated recipe Defs.
 
@@ -36,7 +36,7 @@ When several presets request the same multiplier for the same source recipe, the
 1. Enable Harmony and Bulk Recipe Generator.
 2. Open the mod options and create a preset or edit the default preset.
 3. Check the multipliers that should be generated. Add a new integer multiplier from 2 to 1,000,000 when needed.
-4. Use **Select workbenches** and **Select recipes** to choose targets. Search, mod filters, category filters, and selection-state filters can be combined.
+4. Use **Select workbenches** and **Select recipes** to choose targets. Search, mod filters, the collapsible category tree, and selection-state filters can be combined. Use the +/- control beside a category to expand or collapse its children.
 5. Save the settings and restart the game.
 6. Use the generated bulk variants in the workbench bill list. When the context-menu option is enabled, right-click an original recipe to choose one of its bulk variants.
 

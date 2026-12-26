@@ -22,6 +22,7 @@ namespace Ad2mod
             public string label;
             public int depth;
             public ThingCategoryDef category;
+            public readonly List<CategoryEntry> children = new();
             public readonly HashSet<RecipeDef> recipes = new();
         }
 
@@ -34,6 +35,7 @@ namespace Ad2mod
         private readonly List<CategoryEntry> categories;
         private readonly HashSet<string> selected;
         private readonly HashSet<string> collapsed = new();
+        private readonly HashSet<string> collapsedCategories = new();
 
         private Vector2 modScrollPosition;
         private Vector2 categoryScrollPosition;
@@ -172,12 +174,14 @@ namespace Ad2mod
                 entry.depth = depth;
                 result.Add(entry);
 
-                foreach (CategoryEntry child in byCategory.Values
+                List<CategoryEntry> children = byCategory.Values
                     .Where(candidate => candidate.category.parent == entry.category)
-                    .OrderBy(candidate => candidate.label, StringComparer.OrdinalIgnoreCase))
-                {
+                    .OrderBy(candidate => candidate.label, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                entry.children.AddRange(children);
+                foreach (CategoryEntry child in children)
                     AddCategory(child, depth + 1);
-                }
             }
 
             foreach (CategoryEntry rootChild in byCategory.Values
@@ -499,7 +503,13 @@ namespace Ad2mod
                 innerWidth,
                 Math.Max(24f, rect.height - 29f));
 
-            float contentHeight = 26f * (categories.Count + 1);
+            // Keep the hierarchy in the same order as BuildCategories, but hide descendants
+            // of collapsed nodes just like the in-game Thing Category tree.
+            List<CategoryEntry> visibleCategories = categories
+                .Where(entry => !IsHiddenByCollapsedCategory(entry))
+                .ToList();
+
+            float contentHeight = 26f * (visibleCategories.Count + 1);
             Rect viewRect = new Rect(
                 0f,
                 0f,
@@ -518,22 +528,56 @@ namespace Ad2mod
                 totalRecipes);
             y += 26f;
 
-            foreach (CategoryEntry entry in categories)
+            foreach (CategoryEntry entry in visibleCategories)
             {
                 int selectedCount = entry.recipes.Count(recipe =>
                     selected.Contains(DefIdentity.GetKey(recipe)));
-                string indent = new string(' ', Math.Min(entry.depth, 8) * 2);
+
+                // Reserve an arrow column at every level so sibling labels line up.
+                float indent = Math.Min(entry.depth, 8) * 14f;
+                Rect expandRect = new Rect(indent, y, 18f, 25f);
+                if (entry.children.Count > 0)
+                {
+                    bool isCollapsed = collapsedCategories.Contains(entry.key);
+                    if (Widgets.ButtonText(expandRect, isCollapsed ? "+" : "-"))
+                    {
+                        if (!collapsedCategories.Add(entry.key))
+                            collapsedCategories.Remove(entry.key);
+                    }
+                }
+
+                Rect categoryRect = new Rect(
+                    indent + 18f,
+                    y,
+                    Math.Max(1f, viewRect.width - indent - 18f),
+                    25f);
 
                 DrawCategoryButton(
-                    new Rect(0f, y, viewRect.width, 25f),
+                    categoryRect,
                     entry.key,
-                    indent + entry.label,
+                    entry.label,
                     selectedCount,
                     entry.recipes.Count);
                 y += 26f;
             }
 
             Widgets.EndScrollView();
+        }
+
+        private bool IsHiddenByCollapsedCategory(CategoryEntry entry)
+        {
+            if (entry.category == null)
+                return false;
+
+            for (ThingCategoryDef ancestor = entry.category.parent;
+                ancestor != null && ancestor != ThingCategoryDefOf.Root;
+                ancestor = ancestor.parent)
+            {
+                if (collapsedCategories.Contains(DefIdentity.GetKey(ancestor)))
+                    return true;
+            }
+
+            return false;
         }
 
         private void DrawModButton(Rect rect, string key, string label,

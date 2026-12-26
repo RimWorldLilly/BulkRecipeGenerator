@@ -8,7 +8,7 @@ Diese Mod für RimWorld 1.7 erzeugt beim Spielstart Massenvarianten geeigneter R
 - Multiplikatorlisten pro Vorlage festlegen und einzelne Multiplikatoren aktivieren. Zulässig sind Ganzzahlen von 2 bis 1.000.000.
 - Werkbänke und Rezepte je Vorlage getrennt auswählen oder alle Werkbänke einschließen.
 - Werkbänke und Rezepte nach Quell-Mod durchsuchen.
-- Rezepte nach der Thing-Category-Hierarchie ihrer Produkte filtern. Rezepte ohne Kategorie werden separat angezeigt.
+- Der Rezeptauswahldialog zeigt die Thing-Kategorien der Produkte als aufklappbaren Baum wie der Kategorienfilter im Spiel. Unterkategorien lassen sich ein- und ausklappen; bei Auswahl einer übergeordneten Kategorie bleiben Rezepte aller Unterkategorien enthalten. Rezepte ohne Kategorie werden separat angezeigt.
 - Suchen, nach Auswahlstatus filtern sowie sichtbare Gruppen auswählen oder leeren.
 - Wenn mehrere Vorlagen denselben Faktor für dasselbe Quellrezept anfordern, werden die Zielwerkbänke zusammengeführt und kein doppeltes Rezept-Def erzeugt.
 
@@ -36,7 +36,7 @@ Fordern mehrere Vorlagen denselben Faktor für dasselbe Quellrezept an, wird ein
 1. Harmony und Bulk Recipe Generator aktivieren.
 2. In den Mod-Optionen die Standardvorlage bearbeiten oder eine neue Vorlage erstellen.
 3. Die zu generierenden Multiplikatoren aktivieren. Bei Bedarf eine Ganzzahl von 2 bis 1.000.000 hinzufügen.
-4. Über **Werkbänke auswählen** und **Rezepte auswählen** Ziele festlegen. Suche, Mod-Filter, Kategorienfilter und Auswahlstatusfilter lassen sich kombinieren.
+4. Über **Werkbänke auswählen** und **Rezepte auswählen** Ziele festlegen. Suche, Mod-Filter, der aufklappbare Kategorienbaum und Auswahlstatusfilter lassen sich kombinieren. Mit +/- neben einer Kategorie werden ihre Unterkategorien ein- oder ausgeblendet.
 5. Einstellungen speichern und das Spiel neu starten.
 6. Die erzeugten Varianten in der Bill-Liste der Werkbank verwenden. Bei aktiviertem Kontextmenü die ursprüngliche Rezeptzeile rechts anklicken, um deren Varianten auszuwählen.
 

@@ -8,7 +8,7 @@ Ce mod pour RimWorld 1.7 génère au démarrage des variantes de recettes en gra
 - Définir une liste de multiplicateurs par préréglage et choisir ceux qui seront générés. Les facteurs sont des entiers de 2 à 1 000 000.
 - Sélectionner séparément les ateliers et les recettes pour chaque préréglage, ou appliquer le préréglage à tous les ateliers.
 - Parcourir les ateliers et recettes par mod source.
-- Filtrer les recettes selon la hiérarchie des catégories d'objets produites. Les recettes sans catégorie sont affichées séparément.
+- Le sélecteur de recettes affiche les catégories des produits sous forme d'arborescence repliable, comme le filtre de catégories du jeu. Les sous-catégories peuvent être développées ou repliées ; sélectionner une catégorie parente inclut toujours les recettes de tous ses descendants. Les recettes sans catégorie restent affichées séparément.
 - Rechercher, filtrer selon l'état de sélection et sélectionner ou effacer les groupes visibles.
 - Fusionner les ateliers cibles lorsque plusieurs préréglages demandent le même facteur pour une recette, sans créer de Def en double.
 
@@ -36,7 +36,7 @@ Si plusieurs préréglages demandent le même facteur pour la même recette sour
 1. Activez Harmony et Bulk Recipe Generator.
 2. Ouvrez les options du mod et modifiez le préréglage par défaut ou créez-en un.
 3. Cochez les multiplicateurs à générer. Ajoutez au besoin un entier compris entre 2 et 1 000 000.
-4. Utilisez **Choisir les ateliers** et **Choisir les recettes**. La recherche, le filtre par mod, le filtre par catégorie et le filtre d'état de sélection peuvent être combinés.
+4. Utilisez **Choisir les ateliers** et **Choisir les recettes**. La recherche, le filtre par mod, l'arborescence repliable des catégories et le filtre d'état de sélection peuvent être combinés. Utilisez le contrôle +/- à côté d'une catégorie pour afficher ou masquer ses sous-catégories.
 5. Enregistrez les paramètres puis redémarrez le jeu.
 6. Utilisez les variantes dans la liste des ordres de fabrication. Lorsque le menu contextuel est activé, faites un clic droit sur la recette d'origine pour afficher ses variantes.
 
