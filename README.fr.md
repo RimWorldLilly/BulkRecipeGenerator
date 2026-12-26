@@ -42,6 +42,8 @@ Si plusieurs préréglages demandent le même facteur pour la même recette sour
 
 Les Def de recettes sont créés au démarrage. Si les multiplicateurs, les cibles ou la limite de travail changent pendant une partie, cliquez sur **Actualiser les recettes maintenant** dans les options du mod pour recréer les Def et invalider le cache des recettes de tous les ateliers. Les ordres existants ne sont ni supprimés ni modifiés. Supprimez d'abord ceux qui utilisent des variantes désactivées.
 
+## Options globales
+
 - **Actualiser les recettes maintenant** : recrée les Def générés selon les préréglages actuels et actualise le cache des ateliers sans redémarrage.
 - **Journalisation détaillée** : affiche des messages de diagnostic supplémentaires.
 - **Menu contextuel** : affiche les variantes dans le menu contextuel de la recette d'origine. Sinon, elles apparaissent directement dans la liste de l'atelier.

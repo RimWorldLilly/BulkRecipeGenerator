@@ -42,6 +42,8 @@ When several presets request the same multiplier for the same source recipe, the
 
 Recipe Defs are generated at game startup. When multipliers, targets, or the maximum work amount limit change during a session, click **Refresh recipes now** in Mod Options to rebuild the generated Defs and invalidate every workbench recipe cache. Existing bills are not deleted or edited. Remove bills using variants that are being disabled before refreshing.
 
+## Global options
+
 - **Refresh recipes now**: rebuilds generated recipe Defs from the current preset settings and refreshes workbench recipe caches without restarting.
 - **Verbose logging**: emits additional diagnostic messages.
 - **Put recipes in context menu**: shows generated variants in the original recipe's right-click menu. When disabled, generated entries appear directly in the workbench recipe list.

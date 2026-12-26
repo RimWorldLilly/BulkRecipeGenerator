@@ -42,6 +42,8 @@ Fordern mehrere Vorlagen denselben Faktor für dasselbe Quellrezept an, wird ein
 
 Rezept-Defs werden beim Spielstart erzeugt. Werden Multiplikatoren, Ziele oder die Arbeitsmengenbegrenzung während einer Sitzung geändert, **Rezepte jetzt aktualisieren** in den Mod-Optionen anklicken. Dadurch werden die generierten Defs neu erstellt und alle Rezept-Caches der Werkbänke geleert. Bestehende Bills werden weder gelöscht noch geändert. Bills mit deaktivierten Varianten vorher entfernen.
 
+## Globale Optionen
+
 - **Rezepte jetzt aktualisieren**: erstellt die generierten Rezept-Defs anhand der aktuellen Vorlagen neu und leert die Werkbank-Caches ohne Neustart.
 - **Ausführliche Protokollierung**: zusätzliche Diagnosemeldungen ausgeben.
 - **Kontextmenü**: Varianten im Rechtsklickmenü des ursprünglichen Rezepts anzeigen. Andernfalls erscheinen sie direkt in der Rezeptliste der Werkbank.
