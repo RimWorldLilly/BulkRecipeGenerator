@@ -159,10 +159,23 @@ namespace Ad2mod
             }
 
             y += lineHeight + 2f;
+            Rect refreshRecipesRect = new Rect(
+                inner.x, y, 190f, lineHeight + 2f);
+            if (Widgets.ButtonText(
+                refreshRecipesRect,
+                "BRG.refreshRecipes".Translate()))
+            {
+                RefreshGeneratedRecipes();
+            }
+
+            TooltipHandler.TipRegion(
+                refreshRecipesRect,
+                "BRG.refreshRecipesInfo".Translate());
+
             if (Current.Game != null)
             {
                 Rect removeBillsRect = new Rect(
-                    inner.x, y, 190f, lineHeight + 2f);
+                    inner.x + 198f, y, 190f, lineHeight + 2f);
                 if (Widgets.ButtonText(
                     removeBillsRect,
                     "BRG.removerecipes".Translate()))
@@ -186,6 +199,25 @@ namespace Ad2mod
                     new Rect(inner.xMax - 220f, y, 220f, lineHeight),
                     "BRG.modversion".Translate(currentVersion));
                 GUI.contentColor = Color.white;
+            }
+        }
+
+        private void RefreshGeneratedRecipes()
+        {
+            try
+            {
+                int refreshedCount = Ad2.RefreshGeneratedRecipes();
+                Messages.Message(
+                    "BRG.recipesRefreshed".Translate(refreshedCount),
+                    MessageTypeDefOf.NeutralEvent);
+            }
+            catch (Exception exception)
+            {
+                Log.Error("[BulkRecipeGenerator]: Failed to refresh generated recipes: " + exception);
+                Messages.Message(
+                    "BRG.recipesRefreshFailed".Translate(),
+                    MessageTypeDefOf.RejectInput,
+                    false);
             }
         }
 

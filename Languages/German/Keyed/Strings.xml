@@ -20,6 +20,10 @@
   <BRG.sameforall>Gleiche Qualität für alle Artikel</BRG.sameforall>
   <BRG.sameforallinfo>Rezepte, die Gegenstände mit Qualität herstellen, verwenden die gleiche Qualität für alle hergestellten Gegenstände. Die Inspiration gilt für alle hergestellten Gegenstände.</BRG.sameforallinfo>
   <BRG.world>Weltweite Einstellungen</BRG.world>
+  <BRG.refreshRecipes>Rezepte jetzt aktualisieren</BRG.refreshRecipes>
+  <BRG.refreshRecipesInfo>Erzeugt die Rezept-Defs anhand der aktuellen Vorlageneinstellungen neu und leert die Rezept-Caches aller Werkbänke. Ein Neustart ist nicht erforderlich. Bestehende Bills werden nicht gelöscht. Entferne Bills mit Varianten, die deaktiviert werden, vor der Aktualisierung.</BRG.refreshRecipesInfo>
+  <BRG.recipesRefreshed>{0} Massenrezepte aktualisiert.</BRG.recipesRefreshed>
+  <BRG.recipesRefreshFailed>Massenrezepte konnten nicht aktualisiert werden. Siehe Protokoll.</BRG.recipesRefreshFailed>
   <BRG.removerecipes>Großaufträge löschen</BRG.removerecipes>
   <BRG.removerecipesInfo>Entfernt Aufträge mit generierten Großrezepten von kolonieeigenen Werkbänken auf allen derzeit geladenen Karten.</BRG.removerecipesInfo>
   <BRG.removeBillsTitle>Löschen von Aufträgen bestätigen</BRG.removeBillsTitle>

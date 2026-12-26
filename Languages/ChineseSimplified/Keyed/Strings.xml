@@ -20,6 +20,10 @@
   <BRG.sameforall>所有物品质量相同</BRG.sameforall>
   <BRG.sameforallinfo>制作具有品质的物品的配方将对所有制作的物品使用相同的品质。灵感将适用于所有制作的物品。</BRG.sameforallinfo>
   <BRG.world>世界设置</BRG.world>
+  <BRG.refreshRecipes>立即刷新配方</BRG.refreshRecipes>
+  <BRG.refreshRecipesInfo>根据当前预设重新生成批量配方 Def，并清除所有工作台的配方缓存。无需重新启动游戏。不会删除现有制造单。刷新前，请先清理使用即将停用倍率的现有制造单。</BRG.refreshRecipesInfo>
+  <BRG.recipesRefreshed>已刷新 {0} 个批量配方。</BRG.recipesRefreshed>
+  <BRG.recipesRefreshFailed>无法刷新批量配方，请检查日志。</BRG.recipesRefreshFailed>
   <BRG.removerecipes>删除批量制作单</BRG.removerecipes>
   <BRG.removerecipesInfo>删除所有已加载地图上殖民者拥有的工作台中使用已生成批量配方的制造单。</BRG.removerecipesInfo>
   <BRG.removeBillsTitle>确认删除制造单</BRG.removeBillsTitle>

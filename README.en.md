@@ -1,6 +1,6 @@
 # Bulk Recipe Generator (Lilly Edition)
 
-A RimWorld 1.7 mod that generates bulk variants of eligible recipes at game startup. Ingredient counts, product counts, and work amounts are scaled by the selected multiplier. Settings are organized into **presets**, each with its own multipliers and target workbenches and recipes.
+A RimWorld 1.7 mod that generates bulk variants of eligible recipes at game startup and can be regenerated during a session with the **Refresh recipes now** button in Mod Options. Ingredient counts, product counts, and work amounts are scaled by the selected multiplier. Settings are organized into **presets**, each with its own multipliers and target workbenches and recipes.
 
 ## Features
 
@@ -37,13 +37,12 @@ When several presets request the same multiplier for the same source recipe, the
 2. Open the mod options and create a preset or edit the default preset.
 3. Check the multipliers that should be generated. Add a new integer multiplier from 2 to 1,000,000 when needed.
 4. Use **Select workbenches** and **Select recipes** to choose targets. Search, mod filters, the collapsible category tree, and selection-state filters can be combined. Use the +/- control beside a category to expand or collapse its children.
-5. Save the settings and restart the game.
+5. After changing the settings, click **Refresh recipes now** in the global options. Restarting the game also applies the settings.
 6. Use the generated bulk variants in the workbench bill list. When the context-menu option is enabled, right-click an original recipe to choose one of its bulk variants.
 
-Recipe Defs are generated at game startup. Changes to multipliers, targets, or the maximum work amount limit require a restart; saving the options does not regenerate Defs in the running session.
+Recipe Defs are generated at game startup. When multipliers, targets, or the maximum work amount limit change during a session, click **Refresh recipes now** in Mod Options to rebuild the generated Defs and invalidate every workbench recipe cache. Existing bills are not deleted or edited. Remove bills using variants that are being disabled before refreshing.
 
-## Global options
-
+- **Refresh recipes now**: rebuilds generated recipe Defs from the current preset settings and refreshes workbench recipe caches without restarting.
 - **Verbose logging**: emits additional diagnostic messages.
 - **Put recipes in context menu**: shows generated variants in the original recipe's right-click menu. When disabled, generated entries appear directly in the workbench recipe list.
 - **Generate bulk recipes for quality items**: allows recipes whose products have a quality component.

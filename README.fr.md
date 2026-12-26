@@ -1,6 +1,6 @@
 # Bulk Recipe Generator (Lilly Edition)
 
-Ce mod pour RimWorld 1.7 génère au démarrage des variantes de recettes en grande quantité. Les quantités d'ingrédients, les quantités produites et le travail requis sont multipliés par le facteur choisi. Les paramètres sont organisés en **préréglages** indépendants.
+Ce mod pour RimWorld 1.7 génère au démarrage des variantes de recettes en grande quantité, qui peuvent aussi être actualisées en cours de partie avec le bouton **Actualiser les recettes maintenant** des options du mod. Les quantités d'ingrédients, les quantités produites et le travail requis sont multipliés par le facteur choisi. Les paramètres sont organisés en **préréglages** indépendants.
 
 ## Fonctionnalités
 
@@ -37,13 +37,12 @@ Si plusieurs préréglages demandent le même facteur pour la même recette sour
 2. Ouvrez les options du mod et modifiez le préréglage par défaut ou créez-en un.
 3. Cochez les multiplicateurs à générer. Ajoutez au besoin un entier compris entre 2 et 1 000 000.
 4. Utilisez **Choisir les ateliers** et **Choisir les recettes**. La recherche, le filtre par mod, l'arborescence repliable des catégories et le filtre d'état de sélection peuvent être combinés. Utilisez le contrôle +/- à côté d'une catégorie pour afficher ou masquer ses sous-catégories.
-5. Enregistrez les paramètres puis redémarrez le jeu.
+5. Après avoir modifié les paramètres, cliquez sur **Actualiser les recettes maintenant** dans les options globales. Un redémarrage applique également les paramètres.
 6. Utilisez les variantes dans la liste des ordres de fabrication. Lorsque le menu contextuel est activé, faites un clic droit sur la recette d'origine pour afficher ses variantes.
 
-Les Def de recettes sont créés au démarrage. Les modifications des multiplicateurs, des cibles ou de la limite de travail nécessitent un redémarrage.
+Les Def de recettes sont créés au démarrage. Si les multiplicateurs, les cibles ou la limite de travail changent pendant une partie, cliquez sur **Actualiser les recettes maintenant** dans les options du mod pour recréer les Def et invalider le cache des recettes de tous les ateliers. Les ordres existants ne sont ni supprimés ni modifiés. Supprimez d'abord ceux qui utilisent des variantes désactivées.
 
-## Options globales
-
+- **Actualiser les recettes maintenant** : recrée les Def générés selon les préréglages actuels et actualise le cache des ateliers sans redémarrage.
 - **Journalisation détaillée** : affiche des messages de diagnostic supplémentaires.
 - **Menu contextuel** : affiche les variantes dans le menu contextuel de la recette d'origine. Sinon, elles apparaissent directement dans la liste de l'atelier.
 - **Recettes pour objets de qualité** : autorise les recettes dont les produits possèdent un composant de qualité.

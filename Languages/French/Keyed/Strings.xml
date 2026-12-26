@@ -20,6 +20,10 @@
   <BRG.sameforall>Qualité identique pour tous les articles</BRG.sameforall>
   <BRG.sameforallinfo>Les recettes qui produisent des objets ayant une qualité utiliseront la même qualité pour tous les objets créés. L'inspiration s'applique à tous les objets créés.</BRG.sameforallinfo>
   <BRG.world>Paramètres du monde</BRG.world>
+  <BRG.refreshRecipes>Actualiser les recettes maintenant</BRG.refreshRecipes>
+  <BRG.refreshRecipesInfo>Régénère les Def de recettes en fonction des préréglages actuels et invalide le cache des recettes de tous les ateliers. Aucun redémarrage n'est nécessaire. Les ordres existants ne sont pas supprimés. Supprimez les ordres utilisant les variantes désactivées avant l'actualisation.</BRG.refreshRecipesInfo>
+  <BRG.recipesRefreshed>{0} recettes en lot actualisées.</BRG.recipesRefreshed>
+  <BRG.recipesRefreshFailed>Impossible d'actualiser les recettes en lot. Consultez le journal.</BRG.recipesRefreshFailed>
   <BRG.removerecipes>Supprimer les ordres en lot</BRG.removerecipes>
   <BRG.removerecipesInfo>Supprime les ordres utilisant des recettes en lot générées sur les établis des colons de toutes les cartes actuellement chargées.</BRG.removerecipesInfo>
   <BRG.removeBillsTitle>Confirmer la suppression des ordres</BRG.removeBillsTitle>

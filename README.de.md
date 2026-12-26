@@ -1,6 +1,6 @@
 # Bulk Recipe Generator (Lilly Edition)
 
-Diese Mod für RimWorld 1.7 erzeugt beim Spielstart Massenvarianten geeigneter Rezepte. Zutatenmengen, Produktmengen und Arbeitsaufwand werden mit dem ausgewählten Faktor multipliziert. Die Einstellungen sind in unabhängigen **Vorlagen** organisiert.
+Diese Mod für RimWorld 1.7 erzeugt beim Spielstart Massenvarianten geeigneter Rezepte. Mit **Rezepte jetzt aktualisieren** in den Mod-Optionen lassen sie sich auch während einer Spielsitzung neu erstellen. Zutatenmengen, Produktmengen und Arbeitsaufwand werden mit dem ausgewählten Faktor multipliziert. Die Einstellungen sind in unabhängigen **Vorlagen** organisiert.
 
 ## Funktionen
 
@@ -37,13 +37,12 @@ Fordern mehrere Vorlagen denselben Faktor für dasselbe Quellrezept an, wird ein
 2. In den Mod-Optionen die Standardvorlage bearbeiten oder eine neue Vorlage erstellen.
 3. Die zu generierenden Multiplikatoren aktivieren. Bei Bedarf eine Ganzzahl von 2 bis 1.000.000 hinzufügen.
 4. Über **Werkbänke auswählen** und **Rezepte auswählen** Ziele festlegen. Suche, Mod-Filter, der aufklappbare Kategorienbaum und Auswahlstatusfilter lassen sich kombinieren. Mit +/- neben einer Kategorie werden ihre Unterkategorien ein- oder ausgeblendet.
-5. Einstellungen speichern und das Spiel neu starten.
+5. Nach Änderungen **Rezepte jetzt aktualisieren** in den globalen Optionen anklicken. Ein Neustart übernimmt die Einstellungen ebenfalls.
 6. Die erzeugten Varianten in der Bill-Liste der Werkbank verwenden. Bei aktiviertem Kontextmenü die ursprüngliche Rezeptzeile rechts anklicken, um deren Varianten auszuwählen.
 
-Rezept-Defs werden beim Spielstart erzeugt. Änderungen an Multiplikatoren, Zielen oder der Arbeitsmengenbegrenzung benötigen einen Neustart.
+Rezept-Defs werden beim Spielstart erzeugt. Werden Multiplikatoren, Ziele oder die Arbeitsmengenbegrenzung während einer Sitzung geändert, **Rezepte jetzt aktualisieren** in den Mod-Optionen anklicken. Dadurch werden die generierten Defs neu erstellt und alle Rezept-Caches der Werkbänke geleert. Bestehende Bills werden weder gelöscht noch geändert. Bills mit deaktivierten Varianten vorher entfernen.
 
-## Globale Optionen
-
+- **Rezepte jetzt aktualisieren**: erstellt die generierten Rezept-Defs anhand der aktuellen Vorlagen neu und leert die Werkbank-Caches ohne Neustart.
 - **Ausführliche Protokollierung**: zusätzliche Diagnosemeldungen ausgeben.
 - **Kontextmenü**: Varianten im Rechtsklickmenü des ursprünglichen Rezepts anzeigen. Andernfalls erscheinen sie direkt in der Rezeptliste der Werkbank.
 - **Massenrezepte für Qualitätsprodukte**: Rezepte mit Produkten aktivieren, die eine Qualitätskomponente besitzen.

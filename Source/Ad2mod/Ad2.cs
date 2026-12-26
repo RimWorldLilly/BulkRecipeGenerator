@@ -128,6 +128,62 @@ namespace Ad2mod
             return result;
         }
 
+        public static int RefreshGeneratedRecipes()
+        {
+            // Capture old generated recipes still referenced by live bills before replacing the Defs.
+            HashSet<RecipeDef> recipesUsedByBills = Find.Maps == null
+                ? new HashSet<RecipeDef>()
+                : new HashSet<RecipeDef>(FindRecipesUses().Select(bill => bill.recipe));
+
+            List<RecipeDef> previousGenerated = dictUsers.Keys.ToList();
+            if (previousGenerated.Count > 0)
+            {
+                MethodInfo removeMethod = typeof(DefDatabase<RecipeDef>)
+                    .GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+                    .FirstOrDefault(method =>
+                    {
+                        if (method.Name != "Remove")
+                            return false;
+
+                        ParameterInfo[] parameters = method.GetParameters();
+                        return parameters.Length == 1 &&
+                            parameters[0].ParameterType.IsAssignableFrom(typeof(RecipeDef));
+                    });
+
+                if (removeMethod == null)
+                    throw new MissingMethodException(
+                        "Could not find DefDatabase<RecipeDef>.Remove(RecipeDef).");
+
+                foreach (RecipeDef recipe in previousGenerated)
+                {
+                    if (DefDatabase<RecipeDef>.GetNamedSilentFail(recipe.defName) != recipe)
+                        continue;
+
+                    removeMethod.Invoke(null, new object[] { recipe });
+                }
+            }
+
+            // Keep only old generated Def references that are still used by bills.
+            foreach (RecipeDef trackedRecipe in dictNo.Keys.ToList())
+            {
+                if (!recipesUsedByBills.Contains(trackedRecipe))
+                    dictNo.Remove(trackedRecipe);
+            }
+
+            dictOn.Clear();
+            dictLr.Clear();
+            dictUsers.Clear();
+
+            // Rebuild from the current in-memory preset settings.
+            genRecipes();
+
+            // Every workbench may have cached an old generated recipe target.
+            foreach (ThingDef thingDef in DefDatabase<ThingDef>.AllDefsListForReading)
+                Traverse.Create(thingDef).Field("allRecipesCached").SetValue(null);
+
+            return dictUsers.Count;
+        }
+
         private static RecipeDef mkNewRecipe(RecipeDef source, int factor, List<ThingDef> targetUsers)
         {
             if (source.ingredients.Count == 0 || source.products.Count != 1)

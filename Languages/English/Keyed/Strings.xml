@@ -19,6 +19,10 @@
   <BRG.sameforall>Same quality for all items</BRG.sameforall>
   <BRG.sameforallinfo>Recipes that make items that have quality will use the same quality for all created items. Inspiration will apply to all items created.</BRG.sameforallinfo>
   <BRG.world>World settings</BRG.world>
+  <BRG.refreshRecipes>Refresh recipes now</BRG.refreshRecipes>
+  <BRG.refreshRecipesInfo>Rebuilds generated recipe Defs from the current preset settings and invalidates all workbench recipe caches. No restart is required. Existing bills are not deleted. Remove bills using variants that are being disabled before refreshing.</BRG.refreshRecipesInfo>
+  <BRG.recipesRefreshed>Refreshed {0} generated bulk recipes.</BRG.recipesRefreshed>
+  <BRG.recipesRefreshFailed>Could not refresh generated bulk recipes. Check the log.</BRG.recipesRefreshFailed>
   <BRG.removerecipes>Delete bulk bills</BRG.removerecipes>
   <BRG.removerecipesInfo>Removes bills using generated bulk recipes from colonist-owned workbenches on all currently loaded maps.</BRG.removerecipesInfo>
   <BRG.removeBillsTitle>Confirm bill deletion</BRG.removeBillsTitle>
