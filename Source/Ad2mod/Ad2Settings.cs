@@ -16,6 +16,7 @@ namespace Ad2mod
         public bool UseRightClickMenu = true;
         public bool UseSameQualityForAll;
         public bool VerboseLogging;
+        public bool CopySourceBillSettings;
 
         // Read-only migration inputs for settings written before preset support.
         private List<int> legacyMultipliers = new() { 5, 10, 25, 50 };
@@ -36,6 +37,7 @@ namespace Ad2mod
             Scribe_Values.Look(ref VerboseLogging, "verboseLogging");
             Scribe_Values.Look(ref UseRightClickMenu, "useRightClickMenu", true);
             Scribe_Values.Look(ref UseSameQualityForAll, "useSameQualityForAll");
+            Scribe_Values.Look(ref CopySourceBillSettings, "copySourceBillSettings", false);
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {

@@ -93,4 +93,7 @@
   <BRG.presetRecipeSelected>{0} recettes sélectionnées</BRG.presetRecipeSelected>
   <BRG.selectVisible>Tout sélectionner à l’écran ({0})</BRG.selectVisible>
   <BRG.clearVisible>Désélectionner à l’écran ({0})</BRG.clearVisible>
+  <BRG.copySourceBillSettings>Copier les paramètres des ordres d'origine</BRG.copySourceBillSettings>
+  <BRG.copySourceBillSettingsInfo>Lorsque cette option est activée, l'actualisation des recettes copie chaque ordre d'origine des ateliers des colons sur les cartes chargées vers les variantes disponibles. Les ordres déjà copiés ne sont jamais remplacés. Désactivé par défaut.</BRG.copySourceBillSettingsInfo>
+  <BRG.sourceBillsCopied>{0} ordres de recettes en lot ont été ajoutés en copiant les paramètres des ordres d'origine.</BRG.sourceBillsCopied>
 </LanguageData>

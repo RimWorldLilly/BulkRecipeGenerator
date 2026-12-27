@@ -45,6 +45,7 @@ Recipe Defs are generated at game startup. When multipliers, targets, or the max
 ## Global options
 
 - **Refresh recipes now**: rebuilds generated recipe Defs from the current preset settings and refreshes workbench recipe caches without restarting.
+- **Copy settings from existing source bills**: when enabled, each source production bill on a colonist-owned workbench on a currently loaded map is cloned for every bulk variant available on that workbench. Repeat mode and counts, ingredient filters, worker restrictions, quality and hit-point ranges, and storage settings are preserved. Existing or user-edited bulk bills are not overwritten. Off by default.
 - **Verbose logging**: emits additional diagnostic messages.
 - **Put recipes in context menu**: shows generated variants in the original recipe's right-click menu. When disabled, generated entries appear directly in the workbench recipe list.
 - **Generate bulk recipes for quality items**: allows recipes whose products have a quality component.

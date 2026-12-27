@@ -45,6 +45,7 @@ Les Def de recettes sont créés au démarrage. Si les multiplicateurs, les cibl
 ## Options globales
 
 - **Actualiser les recettes maintenant** : recrée les Def générés selon les préréglages actuels et actualise le cache des ateliers sans redémarrage.
+- **Copier les paramètres des ordres d'origine** : lors de l'actualisation, chaque ordre de production existant sur un atelier des colons d'une carte chargée est copié vers chaque variante disponible sur cet atelier. Le mode de répétition, les quantités, les filtres d'ingrédients, les restrictions de travailleur, les plages de qualité et de durabilité ainsi que les paramètres de stockage sont conservés. Les ordres déjà créés ou modifiés ne sont pas remplacés. Désactivé par défaut.
 - **Journalisation détaillée** : affiche des messages de diagnostic supplémentaires.
 - **Menu contextuel** : affiche les variantes dans le menu contextuel de la recette d'origine. Sinon, elles apparaissent directement dans la liste de l'atelier.
 - **Recettes pour objets de qualité** : autorise les recettes dont les produits possèdent un composant de qualité.

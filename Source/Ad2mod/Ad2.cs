@@ -184,6 +184,112 @@ namespace Ad2mod
             return dictUsers.Count;
         }
 
+        public static int CopySourceBillSettingsToGeneratedRecipes()
+        {
+            if (Find.Maps == null || Current.Game == null)
+                return 0;
+
+            BulkRecipeBillTracker tracker = Current.Game.GetComponent<BulkRecipeBillTracker>();
+            if (tracker == null)
+            {
+                logMessage("Could not find the bulk recipe Bill tracker; source Bill settings were not copied.", true, true);
+                return 0;
+            }
+
+            int copiedCount = 0;
+
+            foreach (Map map in Find.Maps)
+            {
+                if (map == null)
+                    continue;
+
+                foreach (Building_WorkTable worktable in map.listerBuildings.AllBuildingsColonistOfClass<Building_WorkTable>())
+                {
+                    BillStack billStack = worktable?.BillStack;
+                    if (billStack == null)
+                        continue;
+
+                    // Snapshot source bills so newly added variants are never processed as sources.
+                    List<Bill> sourceBills = billStack.Bills
+                        .Where(bill => bill is Bill_Production &&
+                                       bill.recipe != null &&
+                                       !IsNewRecipe(bill.recipe))
+                        .ToList();
+
+                    foreach (Bill sourceBill in sourceBills)
+                    {
+                        List<RecipeDef> generatedRecipes = GetNewRecipesList(sourceBill.recipe);
+                        if (generatedRecipes == null || generatedRecipes.Count == 0)
+                            continue;
+
+                        foreach (RecipeDef generatedRecipe in generatedRecipes)
+                        {
+                            if (!IsAvailableOn(generatedRecipe, worktable.def))
+                                continue;
+
+                            bool alreadyCopied = billStack.Bills.Any(existingBill =>
+                                existingBill != null &&
+                                existingBill.recipe != null &&
+                                existingBill.recipe.defName == generatedRecipe.defName &&
+                                tracker.IsCopyOf(existingBill, sourceBill));
+
+                            if (alreadyCopied)
+                                continue;
+
+                            // Adopt an existing untracked variant plan without changing any user settings.
+                            Bill existingUntracked = billStack.Bills.FirstOrDefault(existingBill =>
+                                existingBill != null &&
+                                existingBill.recipe != null &&
+                                existingBill.recipe.defName == generatedRecipe.defName &&
+                                !tracker.HasSource(existingBill));
+
+                            if (existingUntracked != null)
+                            {
+                                tracker.RegisterCopy(existingUntracked, sourceBill);
+                                continue;
+                            }
+
+                            try
+                            {
+                                Bill copiedBill = sourceBill.Clone();
+                                if (copiedBill is not Bill_Production)
+                                    continue;
+
+                                copiedBill.recipe = generatedRecipe;
+                                copiedBill.InitializeAfterClone();
+                                billStack.AddBill(copiedBill);
+                                tracker.RegisterCopy(copiedBill, sourceBill);
+
+                                // Keep generated plans directly below their source in multiplier order.
+                                int insertIndex = billStack.IndexOf(sourceBill) + 1;
+                                while (insertIndex < billStack.Count &&
+                                       tracker.IsCopyOf(billStack[insertIndex], sourceBill))
+                                {
+                                    insertIndex++;
+                                }
+
+                                int copiedIndex = billStack.IndexOf(copiedBill);
+                                if (insertIndex < copiedIndex)
+                                    billStack.Reorder(copiedBill, insertIndex - copiedIndex);
+
+                                copiedCount++;
+                            }
+                            catch (Exception exception)
+                            {
+                                logMessage(
+                                    "Could not copy Bill settings for " + sourceBill.recipe.defName +
+                                    " to " + generatedRecipe.defName + ": " + exception,
+                                    true,
+                                    true);
+                            }
+                        }
+                    }
+                }
+            }
+
+            return copiedCount;
+        }
+
         private static RecipeDef mkNewRecipe(RecipeDef source, int factor, List<ThingDef> targetUsers)
         {
             if (source.ingredients.Count == 0 || source.products.Count != 1)

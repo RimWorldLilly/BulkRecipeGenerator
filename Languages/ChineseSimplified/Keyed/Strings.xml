@@ -93,4 +93,7 @@
   <BRG.presetRecipeSelected>已选择 {0} 个配方</BRG.presetRecipeSelected>
   <BRG.selectVisible>全选当前可见项（{0}）</BRG.selectVisible>
   <BRG.clearVisible>取消选择当前可见项（{0}）</BRG.clearVisible>
+  <BRG.copySourceBillSettings>复制现有原始制造单设置</BRG.copySourceBillSettings>
+  <BRG.copySourceBillSettingsInfo>启用后，刷新配方时会将当前已加载地图上殖民者工作台中的每个原始制造单复制到该工作台可用的批量配方。不会覆盖已经复制的制造单。默认关闭。</BRG.copySourceBillSettingsInfo>
+  <BRG.sourceBillsCopied>已复制原始制造单设置并添加 {0} 个批量制造单。</BRG.sourceBillsCopied>
 </LanguageData>

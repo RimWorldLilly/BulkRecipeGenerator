@@ -13,7 +13,7 @@ namespace Ad2mod
         public static Ad2Settings Settings;
         private static string currentVersion;
 
-        private const float GlobalPanelHeight = 118f;
+        private const float GlobalPanelHeight = 144f;
         private Vector2 presetScroll;
         private Vector2 detailsScroll;
         private int selectedPresetIndex;
@@ -172,6 +172,17 @@ namespace Ad2mod
                 refreshRecipesRect,
                 "BRG.refreshRecipesInfo".Translate());
 
+            y += lineHeight + 2f;
+            Rect copySourceBillsRect = new Rect(
+                inner.x, y, inner.width, lineHeight);
+            Widgets.CheckboxLabeled(
+                copySourceBillsRect,
+                "BRG.copySourceBillSettings".Translate(),
+                ref Settings.CopySourceBillSettings);
+            TooltipHandler.TipRegion(
+                copySourceBillsRect,
+                "BRG.copySourceBillSettingsInfo".Translate());
+
             if (Current.Game != null)
             {
                 Rect removeBillsRect = new Rect(
@@ -210,6 +221,13 @@ namespace Ad2mod
                 Messages.Message(
                     "BRG.recipesRefreshed".Translate(refreshedCount),
                     MessageTypeDefOf.NeutralEvent);
+                if (Settings.CopySourceBillSettings)
+                {
+                    int copiedBillCount = Ad2.CopySourceBillSettingsToGeneratedRecipes();
+                    Messages.Message(
+                        "BRG.sourceBillsCopied".Translate(copiedBillCount),
+                        MessageTypeDefOf.NeutralEvent);
+                }
             }
             catch (Exception exception)
             {

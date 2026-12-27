@@ -45,6 +45,7 @@ Rezept-Defs werden beim Spielstart erzeugt. Werden Multiplikatoren, Ziele oder d
 ## Globale Optionen
 
 - **Rezepte jetzt aktualisieren**: erstellt die generierten Rezept-Defs anhand der aktuellen Vorlagen neu und leert die Werkbank-Caches ohne Neustart.
+- **Einstellungen bestehender Original-Bills kopieren**: Beim Aktualisieren wird jeder vorhandene Produktions-Bill auf kolonisten-eigenen Werkbänken geladener Karten für jede dort verfügbare Massenvariante geklont. Wiederholungsmodus und Mengen, Zutatenfilter, Arbeiterbeschränkungen, Qualitäts- und Trefferpunktbereiche sowie Lageroptionen bleiben erhalten. Bereits vorhandene oder vom Spieler geänderte Massen-Bills werden nicht überschrieben. Standardmäßig deaktiviert.
 - **Ausführliche Protokollierung**: zusätzliche Diagnosemeldungen ausgeben.
 - **Kontextmenü**: Varianten im Rechtsklickmenü des ursprünglichen Rezepts anzeigen. Andernfalls erscheinen sie direkt in der Rezeptliste der Werkbank.
 - **Massenrezepte für Qualitätsprodukte**: Rezepte mit Produkten aktivieren, die eine Qualitätskomponente besitzen.

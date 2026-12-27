@@ -23,6 +23,7 @@
 |---|---|
 | Source/Ad2mod/Ad2mod.csproj | .NET 10 프로젝트, RimWorld 1.7 및 Harmony 참조 |
 | Source/Ad2mod/Ad2.cs | 배율 레시피 Def 생성, 원본/생성 레시피 관계, 생성 대상 제작대 추적 |
+| Source/Ad2mod/BulkRecipeBillTracker.cs | 복제된 작업 계획과 원본 Bill의 관계를 GameComponent 저장 데이터로 추적 |
 | Source/Ad2mod/Ad2Mod.cs | 전역 옵션 및 프리셋 관리 Mod Options UI |
 | Source/Ad2mod/Ad2Settings.cs | 설정 직렬화, 구버전 설정 마이그레이션, 프리셋 적용 대상 판정 |
 | Source/Ad2mod/BulkRecipePreset.cs | 프리셋 데이터, Scribe 직렬화 및 기존 레시피·제작대 범위 복원 |
@@ -74,6 +75,9 @@
 - 그룹의 전체 선택/해제는 현재 화면에 필터링된 항목에만 적용한다.
 - Def 선택 키는 packageId::defName을 사용한다. 기존 defName-only 키도 적용 판정에서 읽고 선택창 저장 시 안정 키로 변환한다.
 - Mod Options의 `레시피 즉시 갱신` 버튼은 현재 설정으로 생성 RecipeDef를 교체하고 모든 ThingDef의 `allRecipesCached`를 무효화한다. 재시작 없이 이후 Bill 선택 목록에 반영한다. 기존 Bill은 삭제하거나 편집하지 않는다. 아직 이전 RecipeDef를 참조하는 활성 Bill은 `dictNo` 추적에 유지해 기존 Bill 삭제 기능이 계속 인식하도록 한다. 배율이나 대상을 해제하기 전에는 해당 변형을 사용하는 기존 Bill을 먼저 정리한다.
+- 전역 옵션 `원본 작업 계획 설정 복사`는 기본값이 꺼짐이다. 켜져 있으면 명시적인 `레시피 즉시 갱신` 실행이 끝난 뒤, 현재 로드된 맵의 정착민 소유 `Building_WorkTable`만 순회한다. 각 제작대의 기존 원본 `Bill_Production`을 스냅샷으로 수집하고, 해당 제작대에서 사용할 수 있는 생성 RecipeDef마다 `Bill.Clone()`으로 작업 계획을 복제한다. 복제된 Bill의 `recipe`만 생성 RecipeDef로 바꾸고 `InitializeAfterClone()`을 호출한 뒤 같은 `BillStack`에 추가한다. 게임의 Clone 구현이 반복 방식·반복/목표 수량·재료 필터·작업자 제한·품질/내구도 범위·보관 설정 등 기본 Bill 설정을 복사하도록 한다. 생성 Def 초기화 단계에서는 실행하지 않는다.
+- 복제 관계는 `BulkRecipeBillTracker : GameComponent`가 생성 Bill의 `GetUniqueLoadID()`에서 원본 Bill ID로 매핑해 저장한다. 저장/로드 후에도 같은 원본-복제 관계를 판정해 중복 생성을 막는다. 여러 원본 Bill이 동일 RecipeDef를 사용해도 Bill ID별로 별도 복제한다. 기존 복제 Bill을 다시 복제하지 않으며, 사용자가 편집한 복제 Bill은 절대 덮어쓰지 않는다. 이미 존재하지만 추적되지 않는 동일 생성 RecipeDef Bill은 복제본으로 채택해 덮어쓰지 않는다.
+- 복제한 Bill은 원본 작업 계획 바로 아래에 생성 배율 순서로 배치한다. 원본 작업 계획, 기존 생성 작업 계획, 실행 중인 작업을 삭제하거나 수정하지 않는다. 원본 `Bill_Production`이 아닌 항목은 복제하지 않는다.
 
 ## 4. 구버전 설정 마이그레이션
 
@@ -148,6 +152,12 @@
 - [ ] 저장/로드 및 기존 Bill 제거 옵션 확인
 - [ ] 레시피 즉시 갱신 버튼으로 현재 프리셋 반영, 중복 Def 방지, 모든 제작대 캐시 무효화 확인
 - [ ] 갱신 전부터 존재한 Bill이 자동 삭제되지 않고 생성 레시피 사용 Bill로 계속 식별되는지 확인
+- [ ] 원본 작업 계획 설정 복사 옵션이 기본 꺼짐이며, 꺼진 상태에서는 BillStack이 변경되지 않는지 확인
+- [ ] 옵션을 켜고 즉시 갱신하면 원본 Bill의 반복 모드/수량/재료 필터/작업자 제한/품질·내구도/보관 설정이 각 사용 가능한 배율 레시피로 복제되는지 확인
+- [ ] 동일 레시피에 서로 다른 원본 Bill이 여러 개 있을 때 각 Bill 설정이 별도로 복제되는지 확인
+- [ ] 갱신 반복 및 저장/로드 후에도 중복 복제가 발생하지 않고, 사용자가 수정한 생성 Bill이 덮어써지지 않는지 확인
+- [ ] 원본 Bill이 없는 제작대와 해당 제작대에서 사용할 수 없는 생성 레시피에는 Bill이 추가되지 않는지 확인
+- [ ] 복제 기능이 게임 시작 시 정적 Def 생성 단계에서 실행되지 않고, 명시적인 즉시 갱신에서만 실행되는지 확인
 - [ ] 실제 RimWorld 1.7에서 모드 로드, Mod Options UI 및 게임 내 Bill 기능 확인
 
 코드 검토, CI 컴파일 및 실제 RimWorld 게임 테스트는 서로 다른 검증 단계다. 실행하지 않은 게임 내 검증은 완료로 표시하지 않는다.

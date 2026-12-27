@@ -93,4 +93,7 @@
   <BRG.presetRecipeSelected>{0} Rezepte ausgewählt</BRG.presetRecipeSelected>
   <BRG.selectVisible>Sichtbare auswählen ({0})</BRG.selectVisible>
   <BRG.clearVisible>Sichtbare abwählen ({0})</BRG.clearVisible>
+  <BRG.copySourceBillSettings>Einstellungen bestehender Original-Bills kopieren</BRG.copySourceBillSettings>
+  <BRG.copySourceBillSettingsInfo>Wenn aktiviert, kopiert das Aktualisieren der Rezepte jeden vorhandenen Original-Bill kolonisten-eigener Werkbänke auf geladenen Karten in die verfügbaren Massenvarianten. Bereits kopierte Bills werden nicht überschrieben. Standardmäßig deaktiviert.</BRG.copySourceBillSettingsInfo>
+  <BRG.sourceBillsCopied>{0} Massen-Bills wurden durch Kopieren der Originaleinstellungen hinzugefügt.</BRG.sourceBillsCopied>
 </LanguageData>
