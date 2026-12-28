@@ -228,12 +228,13 @@ namespace Ad2mod
 
             if (currentVersion != null)
             {
-                GUI.color = Color.gray;
+                Color previousContentColor = GUI.contentColor;
+                GUI.contentColor = Color.gray;
                 Widgets.LabelEllipses(
                     new Rect(managementColumn.x, contentY + rowStep * 3f,
                         managementColumn.width, lineHeight),
                     "BRG.modversion".Translate(currentVersion));
-                GUI.color = Color.white;
+                GUI.contentColor = previousContentColor;
             }
         }
 
@@ -243,7 +244,7 @@ namespace Ad2mod
             GUI.color = Color.gray;
             Widgets.LabelEllipses(rect, label);
             GUI.color = previousColor;
-            Widgets.DrawLineHorizontal(rect.x, rect.yMax, rect.width);
+            Widgets.DrawLineHorizontal(rect.x, rect.yMax, rect.width, Color.gray);
         }
 
         private static void DrawLeftCheckbox(
