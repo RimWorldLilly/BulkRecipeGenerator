@@ -4,6 +4,9 @@
   <BRG.logging>Journalisation verbeuse</BRG.logging>
   <BRG.logginginfo>Affiche plus de messages de journal, utile pour le débogage.</BRG.logginginfo>
   <BRG.modversion>Version installée du mod : {0}</BRG.modversion>
+  <BRG.globalGeneral>Général</BRG.globalGeneral>
+  <BRG.globalRecipeGeneration>Génération des recettes</BRG.globalRecipeGeneration>
+  <BRG.globalRecipeManagement>Gestion des recettes</BRG.globalRecipeManagement>
   <BRG.global>Paramètres globaux (nécessite un redémarrage)</BRG.global>
   <BRG.apply>Appliquer</BRG.apply>
   <BRG.defaulttime>Heure cible par défaut</BRG.defaulttime>

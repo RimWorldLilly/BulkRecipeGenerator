@@ -4,6 +4,9 @@
   <BRG.logging>상세 로그</BRG.logging>
   <BRG.logginginfo>디버깅을 위한 상세 로그를 출력합니다.</BRG.logginginfo>
   <BRG.modversion>설치된 모드 버전: {0}</BRG.modversion>
+  <BRG.globalGeneral>일반 설정</BRG.globalGeneral>
+  <BRG.globalRecipeGeneration>레시피 생성</BRG.globalRecipeGeneration>
+  <BRG.globalRecipeManagement>레시피 관리</BRG.globalRecipeManagement>
   <BRG.global>전역 설정 (일부 변경은 게임 재시작 필요)</BRG.global>
   <BRG.apply>적용</BRG.apply>
   <BRG.useMaxTimeCutoff>최대 작업량 제한 사용</BRG.useMaxTimeCutoff>

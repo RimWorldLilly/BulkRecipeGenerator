@@ -3,6 +3,9 @@
   <BRG.logging>Verbose logging</BRG.logging>
   <BRG.logginginfo>Will show more log messages, good for debugging</BRG.logginginfo>
   <BRG.modversion>Installed mod-version: {0}</BRG.modversion>
+  <BRG.globalGeneral>General</BRG.globalGeneral>
+  <BRG.globalRecipeGeneration>Recipe generation</BRG.globalRecipeGeneration>
+  <BRG.globalRecipeManagement>Recipe management</BRG.globalRecipeManagement>
   <BRG.global>Global settings (requires restart)</BRG.global>
   <BRG.apply>Apply</BRG.apply>
   <BRG.useMaxTimeCutoff>Apply maximum worktime limit</BRG.useMaxTimeCutoff>\n  <BRG.useMaxTimeCutoffInfo>When enabled, recipes exceeding the configured worktime limit are excluded. Disable to generate bulk recipes regardless of worktime.</BRG.useMaxTimeCutoffInfo>\n  <BRG.maxtimecutoff>Max worktime for bulk</BRG.maxtimecutoff>

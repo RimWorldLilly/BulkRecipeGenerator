@@ -13,7 +13,7 @@ namespace Ad2mod
         public static Ad2Settings Settings;
         private static string currentVersion;
 
-        private const float GlobalPanelHeight = 144f;
+        private const float GlobalPanelHeight = 178f;
         private Vector2 presetScroll;
         private Vector2 detailsScroll;
         private int selectedPresetIndex;
@@ -74,59 +74,97 @@ namespace Ad2mod
             Widgets.Label(new Rect(inner.x, inner.y, inner.width, 22f),
                 "BRG.global".Translate());
 
-            float y = inner.y + 24f;
+            const float columnGap = 14f;
+            const float titleHeight = 20f;
+            float columnWidth = (inner.width - columnGap * 2f) / 3f;
+            float columnTitleY = inner.y + 24f;
+            float contentY = columnTitleY + titleHeight + 2f;
             float lineHeight = Text.LineHeight;
-            float gap = 8f;
-            float columnWidth = (inner.width - gap * 2f) / 3f;
+            float rowGap = 4f;
+            float rowStep = lineHeight + rowGap;
 
-            Widgets.CheckboxLabeled(
-                new Rect(inner.x, y, columnWidth, lineHeight),
+            Rect generalColumn = new Rect(
+                inner.x, columnTitleY, columnWidth, inner.height - 24f);
+            Rect recipeColumn = new Rect(
+                generalColumn.xMax + columnGap, columnTitleY,
+                columnWidth, inner.height - 24f);
+            Rect managementColumn = new Rect(
+                recipeColumn.xMax + columnGap, columnTitleY,
+                columnWidth, inner.height - 24f);
+
+            Color previousColor = GUI.color;
+            GUI.color = Color.gray;
+            Widgets.DrawLineVertical(
+                generalColumn.xMax + columnGap * 0.5f,
+                columnTitleY, inner.height - 24f);
+            Widgets.DrawLineVertical(
+                recipeColumn.xMax + columnGap * 0.5f,
+                columnTitleY, inner.height - 24f);
+            GUI.color = previousColor;
+
+            DrawGlobalColumnTitle(
+                new Rect(generalColumn.x, columnTitleY, generalColumn.width, titleHeight),
+                "BRG.globalGeneral".Translate());
+            DrawGlobalColumnTitle(
+                new Rect(recipeColumn.x, columnTitleY, recipeColumn.width, titleHeight),
+                "BRG.globalRecipeGeneration".Translate());
+            DrawGlobalColumnTitle(
+                new Rect(managementColumn.x, columnTitleY, managementColumn.width, titleHeight),
+                "BRG.globalRecipeManagement".Translate());
+
+            // General settings: one checkbox row per option.
+            DrawLeftCheckbox(
+                new Rect(generalColumn.x, contentY, generalColumn.width, lineHeight),
                 "BRG.logging".Translate(),
-                ref Settings.VerboseLogging);
-            TooltipHandler.TipRegion(
-                new Rect(inner.x, y, columnWidth, lineHeight),
+                ref Settings.VerboseLogging,
                 "BRG.logginginfo".Translate());
-
-            Widgets.CheckboxLabeled(
-                new Rect(inner.x + columnWidth + gap, y, columnWidth, lineHeight),
+            DrawLeftCheckbox(
+                new Rect(generalColumn.x, contentY + rowStep, generalColumn.width, lineHeight),
                 "BRG.contextmenu".Translate(),
-                ref Settings.UseRightClickMenu);
-            TooltipHandler.TipRegion(
-                new Rect(inner.x + columnWidth + gap, y, columnWidth, lineHeight),
+                ref Settings.UseRightClickMenu,
                 "BRG.contextmenuinfo".Translate());
 
-            Widgets.CheckboxLabeled(
-                new Rect(inner.x + (columnWidth + gap) * 2f, y, columnWidth, lineHeight),
+            // Recipe generation options.
+            DrawLeftCheckbox(
+                new Rect(recipeColumn.x, contentY, recipeColumn.width, lineHeight),
                 "BRG.qualityitems".Translate(),
-                ref Settings.MakeBulkForQuality);
-            TooltipHandler.TipRegion(
-                new Rect(inner.x + (columnWidth + gap) * 2f, y, columnWidth, lineHeight),
+                ref Settings.MakeBulkForQuality,
                 "BRG.qualityitemsinfo".Translate());
 
-            y += lineHeight + 2f;
-            float cutoffWidth = Mathf.Min(210f, inner.width * 0.28f);
-            Widgets.CheckboxLabeled(
-                new Rect(inner.x, y, cutoffWidth, lineHeight),
+            if (Settings.MakeBulkForQuality)
+            {
+                DrawLeftCheckbox(
+                    new Rect(recipeColumn.x + 16f, contentY + rowStep,
+                        recipeColumn.width - 16f, lineHeight),
+                    "BRG.sameforall".Translate(),
+                    ref Settings.UseSameQualityForAll,
+                    "BRG.sameforallinfo".Translate());
+            }
+
+            float cutoffY = contentY + rowStep * 2f;
+            DrawLeftCheckbox(
+                new Rect(recipeColumn.x, cutoffY, recipeColumn.width, lineHeight),
                 "BRG.useMaxTimeCutoff".Translate(),
-                ref Settings.UseMaxTimeCutoff);
-            TooltipHandler.TipRegion(
-                new Rect(inner.x, y, cutoffWidth, lineHeight),
+                ref Settings.UseMaxTimeCutoff,
                 "BRG.useMaxTimeCutoffInfo".Translate());
 
-            float fieldX = inner.x + cutoffWidth + 4f;
-            Widgets.Label(
-                new Rect(fieldX, y, 132f, lineHeight),
+            float inputY = contentY + rowStep * 3f;
+            float applyWidth = Mathf.Clamp(recipeColumn.width * 0.25f, 58f, 72f);
+            float fieldWidth = Mathf.Clamp(recipeColumn.width * 0.24f, 56f, 70f);
+            float labelWidth = Mathf.Max(
+                64f, recipeColumn.width - applyWidth - fieldWidth - 12f);
+            Widgets.LabelEllipses(
+                new Rect(recipeColumn.x, inputY, labelWidth, lineHeight),
                 "BRG.maxtimecutoff".Translate());
-            fieldX += 134f;
 
             maxTimeBuffer ??= Settings.MaxTimeCutoff.ToString();
             maxTimeBuffer = Widgets.TextField(
-                new Rect(fieldX, y, 68f, lineHeight),
+                new Rect(recipeColumn.x + labelWidth + 4f, inputY, fieldWidth, lineHeight),
                 maxTimeBuffer);
-            fieldX += 72f;
 
+            float applyX = recipeColumn.x + labelWidth + fieldWidth + 8f;
             if (Widgets.ButtonText(
-                new Rect(fieldX, y, 76f, lineHeight),
+                new Rect(applyX, inputY, applyWidth, lineHeight),
                 "BRG.apply".Translate()))
             {
                 if (int.TryParse(maxTimeBuffer, out int parsed))
@@ -147,46 +185,31 @@ namespace Ad2mod
                 }
             }
 
-            if (Settings.MakeBulkForQuality)
-            {
-                Widgets.CheckboxLabeled(
-                    new Rect(inner.xMax - 220f, y, 220f, lineHeight),
-                    "BRG.sameforall".Translate(),
-                    ref Settings.UseSameQualityForAll);
-                TooltipHandler.TipRegion(
-                    new Rect(inner.xMax - 220f, y, 220f, lineHeight),
-                    "BRG.sameforallinfo".Translate());
-            }
-
-            y += lineHeight + 2f;
+            // Recipe management and bill settings.
             Rect refreshRecipesRect = new Rect(
-                inner.x, y, 190f, lineHeight + 2f);
+                managementColumn.x, contentY, managementColumn.width, lineHeight + 2f);
             if (Widgets.ButtonText(
                 refreshRecipesRect,
                 "BRG.refreshRecipes".Translate()))
             {
                 RefreshGeneratedRecipes();
             }
-
             TooltipHandler.TipRegion(
                 refreshRecipesRect,
                 "BRG.refreshRecipesInfo".Translate());
 
-            y += lineHeight + 2f;
-            Rect copySourceBillsRect = new Rect(
-                inner.x, y, inner.width, lineHeight);
-            Widgets.CheckboxLabeled(
-                copySourceBillsRect,
+            DrawLeftCheckbox(
+                new Rect(managementColumn.x, contentY + rowStep,
+                    managementColumn.width, lineHeight),
                 "BRG.copySourceBillSettings".Translate(),
-                ref Settings.CopySourceBillSettings);
-            TooltipHandler.TipRegion(
-                copySourceBillsRect,
+                ref Settings.CopySourceBillSettings,
                 "BRG.copySourceBillSettingsInfo".Translate());
 
             if (Current.Game != null)
             {
                 Rect removeBillsRect = new Rect(
-                    inner.x + 198f, y, 190f, lineHeight + 2f);
+                    managementColumn.x, contentY + rowStep * 2f,
+                    managementColumn.width, lineHeight + 2f);
                 if (Widgets.ButtonText(
                     removeBillsRect,
                     "BRG.removerecipes".Translate()))
@@ -205,12 +228,48 @@ namespace Ad2mod
 
             if (currentVersion != null)
             {
-                GUI.contentColor = Color.gray;
-                Widgets.Label(
-                    new Rect(inner.xMax - 220f, y, 220f, lineHeight),
+                GUI.color = Color.gray;
+                Widgets.LabelEllipses(
+                    new Rect(managementColumn.x, contentY + rowStep * 3f,
+                        managementColumn.width, lineHeight),
                     "BRG.modversion".Translate(currentVersion));
-                GUI.contentColor = Color.white;
+                GUI.color = Color.white;
             }
+        }
+
+        private static void DrawGlobalColumnTitle(Rect rect, string label)
+        {
+            Color previousColor = GUI.color;
+            GUI.color = Color.gray;
+            Widgets.LabelEllipses(rect, label);
+            GUI.color = previousColor;
+            Widgets.DrawLineHorizontal(rect.x, rect.yMax, rect.width);
+        }
+
+        private static void DrawLeftCheckbox(
+            Rect rect, string label, ref bool checkOn, string tooltip)
+        {
+            const float checkboxSize = 24f;
+            Rect checkboxRect = new Rect(
+                rect.x, rect.y + (rect.height - checkboxSize) * 0.5f,
+                checkboxSize, checkboxSize);
+            Widgets.Checkbox(
+                new Vector2(checkboxRect.x, checkboxRect.y),
+                ref checkOn, checkboxSize);
+
+            Rect labelRect = new Rect(
+                checkboxRect.xMax + 6f, rect.y,
+                Mathf.Max(0f, rect.width - checkboxSize - 6f), rect.height);
+            Widgets.DrawHighlightIfMouseover(labelRect);
+            Widgets.ToggleInvisibleDraggable(labelRect, ref checkOn, true);
+
+            TextAnchor previousAnchor = Text.Anchor;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.LabelEllipses(labelRect, label);
+            Text.Anchor = previousAnchor;
+
+            if (!tooltip.NullOrEmpty())
+                TooltipHandler.TipRegion(rect, tooltip);
         }
 
         private void RefreshGeneratedRecipes()

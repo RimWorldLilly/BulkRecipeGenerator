@@ -4,6 +4,9 @@
   <BRG.logging>Ausführliche Protokollierung</BRG.logging>
   <BRG.logginginfo>Zeigt mehr Protokollmeldungen an, gut für die Fehlersuche</BRG.logginginfo>
   <BRG.modversion>Installierte Mod-Version: {0}</BRG.modversion>
+  <BRG.globalGeneral>Allgemein</BRG.globalGeneral>
+  <BRG.globalRecipeGeneration>Rezepterstellung</BRG.globalRecipeGeneration>
+  <BRG.globalRecipeManagement>Rezeptverwaltung</BRG.globalRecipeManagement>
   <BRG.global>Globale Einstellungen (Neustart erforderlich)</BRG.global>
   <BRG.apply>Bewerbung</BRG.apply>
   <BRG.defaulttime>Standard-Sollzeit</BRG.defaulttime>

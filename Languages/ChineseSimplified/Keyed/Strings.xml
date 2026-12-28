@@ -4,6 +4,9 @@
   <BRG.logging>冗长日志记录</BRG.logging>
   <BRG.logginginfo>将显示更多日志信息，利于调试</BRG.logginginfo>
   <BRG.modversion>已安装模块版本：{0}</BRG.modversion>
+  <BRG.globalGeneral>常规设置</BRG.globalGeneral>
+  <BRG.globalRecipeGeneration>配方生成</BRG.globalRecipeGeneration>
+  <BRG.globalRecipeManagement>配方管理</BRG.globalRecipeManagement>
   <BRG.global>全局设置（需要重新启动）</BRG.global>
   <BRG.apply>申请</BRG.apply>
   <BRG.defaulttime>默认目标时间</BRG.defaulttime>
