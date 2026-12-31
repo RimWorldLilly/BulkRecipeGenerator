@@ -92,4 +92,6 @@
   <BRG.copySourceBillSettings>Copy settings from existing source bills</BRG.copySourceBillSettings>
   <BRG.copySourceBillSettingsInfo>When enabled, refreshing recipes copies each existing source bill on colonist-owned workbenches on currently loaded maps to the available bulk variants. Existing copied bills are never overwritten. Off by default.</BRG.copySourceBillSettingsInfo>
   <BRG.sourceBillsCopied>Added {0} bulk bills by copying source bill settings.</BRG.sourceBillsCopied>
+  <BRG.maximumMultiplier>Maximum allowed recipe multiplier</BRG.maximumMultiplier>
+  <BRG.maximumMultiplierChange>Maximum allowed recipe multiplier set to {0}. Refresh generated recipes to apply the new limit.</BRG.maximumMultiplierChange>
 </LanguageData>
