@@ -12,6 +12,7 @@ namespace Ad2mod
 
         public bool MakeBulkForQuality = true;
         public int MaxTimeCutoff = 120;
+        public int MaximumMultiplier = 1000000;
         public bool UseMaxTimeCutoff = true;
         public bool UseRightClickMenu = true;
         public bool UseSameQualityForAll;
@@ -33,6 +34,7 @@ namespace Ad2mod
             Scribe_Collections.Look(ref presets, "presets", LookMode.Deep);
             Scribe_Values.Look(ref MakeBulkForQuality, "makeBulkForQuality", true);
             Scribe_Values.Look(ref MaxTimeCutoff, "maxtimecutoff", 120);
+            Scribe_Values.Look(ref MaximumMultiplier, "maximumMultiplier", 1000000);
             Scribe_Values.Look(ref UseMaxTimeCutoff, "useMaxTimeCutoff", true);
             Scribe_Values.Look(ref VerboseLogging, "verboseLogging");
             Scribe_Values.Look(ref UseRightClickMenu, "useRightClickMenu", true);
@@ -118,13 +120,14 @@ namespace Ad2mod
             }
 
             MaxTimeCutoff = Math.Max(0, MaxTimeCutoff);
+            MaximumMultiplier = Math.Clamp(MaximumMultiplier, 2, 1000000);
         }
 
-        private static List<int> NormalizeFactors(List<int> values)
+        private List<int> NormalizeFactors(List<int> values)
         {
             values ??= new List<int>();
             return values
-                .Where(factor => factor >= 2 && factor <= 1000000)
+                .Where(factor => factor >= 2 && factor <= MaximumMultiplier)
                 .Distinct()
                 .OrderBy(factor => factor)
                 .ToList();
@@ -132,7 +135,7 @@ namespace Ad2mod
 
         public bool AddMultiplier(BulkRecipePreset preset, int factor)
         {
-            if (preset == null || factor < 2 || factor > 1000000)
+            if (preset == null || factor < 2 || factor > MaximumMultiplier)
                 return false;
 
             preset.multipliers ??= new List<int>();
@@ -203,7 +206,7 @@ namespace Ad2mod
 
                 foreach (int factor in preset.enabledMultipliers ?? new List<int>())
                 {
-                    if (factor < 2 || factor > 1000000 ||
+                    if (factor < 2 || factor > MaximumMultiplier ||
                         preset.multipliers == null || !preset.multipliers.Contains(factor))
                         continue;
 
