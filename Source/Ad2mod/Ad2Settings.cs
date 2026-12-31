@@ -75,6 +75,7 @@ namespace Ad2mod
 
         public void EnsureValid()
         {
+            MaximumMultiplier = Math.Clamp(MaximumMultiplier, 2, 1000000);
             presets ??= new List<BulkRecipePreset>();
             presets.RemoveAll(preset => preset == null);
 
@@ -120,7 +121,6 @@ namespace Ad2mod
             }
 
             MaxTimeCutoff = Math.Max(0, MaxTimeCutoff);
-            MaximumMultiplier = Math.Clamp(MaximumMultiplier, 2, 1000000);
         }
 
         private List<int> NormalizeFactors(List<int> values)
