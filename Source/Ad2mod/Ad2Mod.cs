@@ -13,12 +13,13 @@ namespace Ad2mod
         public static Ad2Settings Settings;
         private static string currentVersion;
 
-        private const float GlobalPanelHeight = 178f;
+        private const float GlobalPanelHeight = 202f;
         private Vector2 presetScroll;
         private Vector2 detailsScroll;
         private int selectedPresetIndex;
         private string multiplierBuffer = "2";
         private string maxTimeBuffer;
+        private string maximumMultiplierBuffer;
         private string recipePreviewKey;
         private string recipePreviewValue;
         private bool confirmDelete;
@@ -30,6 +31,7 @@ namespace Ad2mod
             Settings.EnsureValid();
             currentVersion = VersionFromManifest.GetVersionFromModMetaData(content.ModMetaData);
             maxTimeBuffer = Settings.MaxTimeCutoff.ToString();
+            maximumMultiplierBuffer = Settings.MaximumMultiplier.ToString();
         }
 
         public override string SettingsCategory()
@@ -182,6 +184,35 @@ namespace Ad2mod
                         "BRG.invalidTime".Translate(),
                         MessageTypeDefOf.RejectInput,
                         false);
+                }
+            }
+
+            float multiplierLimitY = inputY + rowStep;
+            Widgets.LabelEllipses(
+                new Rect(recipeColumn.x, multiplierLimitY, labelWidth, lineHeight),
+                "BRG.maximumMultiplier".Translate());
+            maximumMultiplierBuffer ??= Settings.MaximumMultiplier.ToString();
+            maximumMultiplierBuffer = Widgets.TextField(
+                new Rect(recipeColumn.x + labelWidth + 4f, multiplierLimitY, fieldWidth, lineHeight),
+                maximumMultiplierBuffer);
+            if (Widgets.ButtonText(
+                new Rect(applyX, multiplierLimitY, applyWidth, lineHeight),
+                "BRG.apply".Translate()))
+            {
+                if (int.TryParse(maximumMultiplierBuffer, out int parsedMaximum))
+                {
+                    Settings.MaximumMultiplier = Mathf.Clamp(parsedMaximum, 2, 1000000);
+                    Settings.EnsureValid();
+                    maximumMultiplierBuffer = Settings.MaximumMultiplier.ToString();
+                    Messages.Message(
+                        "BRG.maximumMultiplierChange".Translate(Settings.MaximumMultiplier),
+                        MessageTypeDefOf.NeutralEvent);
+                }
+                else
+                {
+                    maximumMultiplierBuffer = Settings.MaximumMultiplier.ToString();
+                    Messages.Message("BRG.invalidMultiplier".Translate(),
+                        MessageTypeDefOf.RejectInput, false);
                 }
             }
 
